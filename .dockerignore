@@ -11,3 +11,9 @@
 !public_data_bundle.py
 !public_data/
 !public_data/*
+!anatomy_component.py
+!.streamlit/
+!.streamlit/config.toml
+!anatomy_frontend/
+!anatomy_frontend/dist/
+!anatomy_frontend/dist/**

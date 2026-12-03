@@ -179,3 +179,9 @@ cython_debug/
 /private_data/
 *.sqlite3
 .env
+
+# Frontend dependencies and local browser evidence
+/anatomy_frontend/node_modules/
+/browser-evidence/
+!/anatomy_frontend/dist/
+!/anatomy_frontend/dist/**

@@ -67,3 +67,7 @@ Use repository `sasikiran060/future-health-predictor`, branch `future-health-v2`
 No startup command, writable data directory, database or secrets are required. The app reads the reviewed public release assets checked into `public_data/`. It recovers the same data after hibernation, restart or storage loss. Source dates and bundle status are displayed in the app. The local FHIR sandbox stays disabled without local configuration.
 
 See [Community Cloud deployment and data refresh](docs/community-cloud.md).
+
+## Anatomy and cardiovascular studio
+
+The home view includes a local WebGL human atlas with rotation, zoom and selectable organ isolation. Each educational module opens with its corresponding organ, and the heart module has an interactive fictional vital-sign panel. See [component build, browser verification and asset credits](docs/anatomy-studio.md). The served frontend is included in the repository, so hosted Streamlit needs Python only.

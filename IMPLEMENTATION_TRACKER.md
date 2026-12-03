@@ -55,3 +55,16 @@ Baseline: `0b3e4986c3e86f2a220aa04c2fd0b52562ac4b64`. Confirmed PR #1 is open fr
 | No restricted data or secrets | The bundle contains county estimates and aggregate research outputs only. The builder retains provenance and checksums. CI scans history for secrets and tests the small bundle allowlist. |
 | FHIR and educational use | The default app clearly reports that the local FHIR service is disabled. An unreachable configured sandbox fails gracefully. The app carries an educational/research disclosure on every page. |
 | Deployment and PR | Python 3.11, branch `future-health-v2`, entry point `app.py`. See [deployment and recovery documentation](docs/community-cloud.md). The release will be verified on the exact PR head. Production and clinical use remain approval-gated. |
+
+## Interactive anatomy upgrade
+
+Baseline: `c98fa1c6b5e36ceb17909d491e119fe227ce9693`. Confirmed PR #1 remains open from Sasikiran's `future-health-v2` branch into `main`.
+
+| Requirement | Implementation and evidence |
+| --- | --- |
+| Real anatomical WebGL and module navigation | Locally bundled Streamlit iframe component uses React Three Fiber, Three.js and official BodyParts3D meshes. Supports hover, pointer selection, orbit, zoom, focus and isolation across heart, brain, lungs, liver, kidneys and pancreas. Keyboard controls, reduced motion and a functional text fallback are included. |
+| Medical controls and Python synchronization | Heart sliders, gauges, illustrative ECG, and chest discomfort cards send fictional values to the existing worksheet. Python enforces the prior ranges and allowed categories. Native worksheet controls remain available. No pain-location diagnosis or physiological simulation is claimed. |
+| Visual and report styling | Dark navy theme, cyan focus and chart accents, responsive atlas layout, styled research panels and educational PDF headers. Existing offline population data, historical research, FHIR controls, and worksheets remain in place. |
+| Assets and frontend | Official CC BY 4.0 sources, attribution, mesh groups and transformations documented. The meshopt GLB is 546,920 bytes for roughly 52,000 triangles. The renderer lazy-loads and renders on demand. Build output is checked in and runs without Node or a CDN. |
+| Verification | Existing Python suite is preserved, with an input-bridge test added. Local Chromium 159 captured the landing page and all six modules, with first mesh ready in 3.65 s in the measured run. The browser job exercises rendered mesh hover and selection, rotating and zooming, slider drag and keyboard input, Python value application, six module routes and mobile/tablet rendering and fallback. Browser screenshots and measurements are uploaded with the final-commit Actions run. The build, locked-package audit, Python dependency audit, Gitleaks, public-data jobs and resource-limited Docker checks remain CI gates. |
+| Limitations | One anatomical reference and selected organ groups. The feature is educational and needs browser WebGL for 3D. Hosted Community Cloud preview and clinical validation require separate approval and verification. |

@@ -1,8 +1,7 @@
 import streamlit as st
 
+from anatomy_component import CHEST_OPTIONS, MODULES, anatomy_view, heart_controls
 from reports import SIMULATION_NOTICE, simulation_pdf
-
-MODULES = ("Heart", "Brain", "Lungs", "Liver", "Kidney", "Diabetes")
 
 
 def show_result(module, inputs, score):
@@ -14,7 +13,6 @@ def show_result(module, inputs, score):
 
 
 def brain():
-    st.header("Brain education")
     labels = (
         "Headache", "Blurred vision", "Confusion", "Numbness", "Speech difficulty",
         "Sleep disturbance", "Family history of brain disease",
@@ -28,14 +26,16 @@ def brain():
 
 
 def heart():
-    st.header("Heart education")
+    heart_controls()
     with st.form("heart"):
-        cp = st.radio("Chest Pain Type", ["Asymptomatic", "Typical Angina", "Atypical Angina", "Non-Anginal"])
-        bp = st.slider("Resting Systolic BP (mmHg)", 80, 200, 120)
-        chol = st.slider("Cholesterol (mg/dL)", 100, 400, 210)
+        st.caption("Review the worksheet values and choose the remaining fictional inputs.")
+        with st.expander("Worksheet vitals and accessible input controls"):
+            cp = st.radio("Chest Pain Type", CHEST_OPTIONS, key="worksheet_cp")
+            bp = st.slider("Resting Systolic BP (mmHg)", 80, 200, 120, key="worksheet_bp")
+            chol = st.slider("Cholesterol (mg/dL)", 100, 400, 210, key="worksheet_chol")
+            hr = st.slider("Resting Heart Rate (bpm)", 40, 200, 75, key="worksheet_hr")
         fbs = st.radio("Fasting Blood Sugar > 120 mg/dL?", ["No", "Yes"]) == "Yes"
         restecg = st.radio("ECG Results", ["Normal", "ST-T Abnormality", "LV Hypertrophy"])
-        hr = st.slider("Resting Heart Rate (bpm)", 40, 200, 75)
         exang = st.radio("Exercise-induced Angina?", ["No", "Yes"]) == "Yes"
         oldpeak = st.slider("Oldpeak (ST depression)", 0.0, 6.0, 1.0)
         slope = st.radio("Slope of ST segment", ["Upsloping", "Flat", "Downsloping"])
@@ -70,7 +70,6 @@ def heart():
 
 
 def lungs():
-    st.header("Lungs education")
     with st.form("lungs"):
         cough = st.radio("Persistent Cough?", ["No", "Yes"]) == "Yes"
         breathless = st.radio("Shortness of Breath?", ["No", "Yes"]) == "Yes"
@@ -102,7 +101,6 @@ def lungs():
 
 
 def liver():
-    st.header("Liver education")
     with st.form("liver"):
         fatigue = st.radio("Chronic Fatigue?", ["No", "Yes"]) == "Yes"
         jaundice = st.radio("Yellowing of Eyes/Skin (Jaundice)?", ["No", "Yes"]) == "Yes"
@@ -133,7 +131,6 @@ def liver():
 
 
 def kidney():
-    st.header("Kidney education")
     with st.form("kidney"):
         urinate = st.radio("Frequent/Painful Urination?", ["No", "Yes"]) == "Yes"
         swelling = st.radio("Swelling in legs/feet?", ["No", "Yes"]) == "Yes"
@@ -163,7 +160,6 @@ def kidney():
 
 
 def diabetes():
-    st.header("Diabetes education")
     with st.form("diabetes"):
         thirsty = st.radio("Increased Thirst?", ["No", "Yes"]) == "Yes"
         frequent_urine = st.radio("Frequent Urination?", ["No", "Yes"]) == "Yes"
@@ -196,6 +192,8 @@ VIEWS = dict(zip(MODULES, (heart, brain, lungs, liver, kidney, diabetes)))
 
 
 def simulation_page():
-    module = st.sidebar.selectbox("Health module", MODULES)
+    module = st.sidebar.selectbox("Health module", MODULES, key="health_module")
+    st.header(f"{module} education")
     st.info(SIMULATION_NOTICE)
+    anatomy_view(module)
     VIEWS[module]()
