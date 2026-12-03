@@ -71,10 +71,14 @@ def collect(state="IL", fetch=request):
             for field in ("data_value", "low_confidence_limit", "high_confidence_limit"):
                 if row.get(field) is not None and not 0 <= float(row[field]) <= 100:
                     raise ValueError(f"Invalid percentage in {field}")
-            if all(row.get(field) is not None for field in
-                   ("low_confidence_limit", "high_confidence_limit")):
-                if float(row["low_confidence_limit"]) > float(row["high_confidence_limit"]):
+            lower, upper = (row.get(field) for field in
+                            ("low_confidence_limit", "high_confidence_limit"))
+            value = row.get("data_value")
+            if lower is not None and upper is not None:
+                if float(lower) > float(upper):
                     raise ValueError("Reversed confidence interval")
+                if value is not None and not float(lower) <= float(value) <= float(upper):
+                    raise ValueError("Prevalence falls outside its published confidence interval")
             keys.add(key)
             rows.append(row)
         if len(page) < PAGE_SIZE:

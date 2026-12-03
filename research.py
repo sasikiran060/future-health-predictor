@@ -7,6 +7,7 @@ from urllib.request import urlopen
 from zipfile import ZipFile
 
 import joblib
+import numpy as np
 import pandas as pd
 import sklearn
 from sklearn.calibration import calibration_curve
@@ -28,7 +29,7 @@ from health_data import atomic_write, utc_now
 UCI_URL = "https://archive.ics.uci.edu/static/public/45/heart+disease.zip"
 NHANES_URL = "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/DEMO_J.xpt"
 SEED = 42
-VERSION = "cleveland-1"
+VERSION = "cleveland-2"
 NUMERIC = ["age", "trestbps", "chol", "thalach", "oldpeak"]
 CATEGORICAL = ["sex", "cp", "fbs", "restecg", "exang", "slope"]
 COLUMNS = (
@@ -57,13 +58,18 @@ def cleveland(payload):
         raise ValueError("Unexpected Cleveland cohort shape")
     frame.columns = COLUMNS
     frame = frame[CATEGORICAL + NUMERIC + ["num"]].apply(pd.to_numeric, errors="raise")
-    if frame.isna().any().any() or not frame["num"].isin(range(5)).all():
+    if not np.isfinite(frame.to_numpy()).all() or not frame["num"].isin(range(5)).all():
         raise ValueError("Invalid Cleveland predictor or outcome")
+    return unique_records(frame)
+
+
+def unique_records(frame):
     predictors = CATEGORICAL + NUMERIC
-    if frame.groupby(predictors)["num"].nunique().gt(1).any():
+    frame = frame.assign(outcome=frame["num"].gt(0).astype(int))
+    if frame.groupby(predictors)["outcome"].nunique().gt(1).any():
         raise ValueError("Conflicting labels for identical predictor records")
     frame = frame.drop_duplicates(subset=predictors)
-    return frame[predictors], frame["num"].gt(0).astype(int)
+    return frame[predictors], frame["outcome"]
 
 
 def metrics(y, probabilities):
@@ -77,6 +83,28 @@ def metrics(y, probabilities):
         "roc_auc": roc_auc_score(y, probabilities),
         "pr_auc_average_precision": average_precision_score(y, probabilities),
         "brier": brier_score_loss(y, probabilities),
+    }
+
+
+def discrimination_intervals(y, probabilities, repeats=2000):
+    rng = np.random.default_rng(SEED)
+    outcome = np.asarray(y)
+    negatives = np.flatnonzero(outcome == 0)
+    positives = np.flatnonzero(outcome == 1)
+    estimates = []
+    for _ in range(repeats):
+        sample = np.concatenate([
+            rng.choice(negatives, len(negatives), replace=True),
+            rng.choice(positives, len(positives), replace=True),
+        ])
+        estimates.append([
+            roc_auc_score(outcome[sample], probabilities[sample]),
+            average_precision_score(outcome[sample], probabilities[sample]),
+        ])
+    lower, upper = np.percentile(estimates, [2.5, 97.5], axis=0)
+    return {
+        metric: {"lower": float(low), "upper": float(high)}
+        for metric, low, high in zip(("ROC-AUC", "Average precision"), lower, upper)
     }
 
 
@@ -128,6 +156,8 @@ def evaluate(payload):
         "scikit_learn": sklearn.__version__, "seed": SEED, "threshold": 0.5,
         "split_sizes": {"train": len(train_y), "validation": len(val_y), "test": len(test_y)},
         "selected": selected, "validation": validation, "test": test_scores,
+        "source_rows": 303, "unique_predictor_rows": len(x),
+        "test_discrimination_ci_95": discrimination_intervals(test_y, probabilities),
         "calibration": {"Mean predicted": predicted.tolist(), "Observed fraction": observed.tolist()},
         "importance": dict(zip(test_x.columns, importance.importances_mean.tolist())),
         "subgroups": subgroups,
@@ -160,6 +190,8 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     model, evaluation = evaluate(source_bytes(args.uci_file, UCI_URL))
     summary = nhanes_summary(source_bytes(args.nhanes_file, NHANES_URL))
+    evaluation["input_mode"] = "local file" if args.uci_file else "official download"
+    summary["input_mode"] = "local file" if args.nhanes_file else "official download"
     model_path = output / f'{evaluation["version"]}.joblib'
     buffer = io.BytesIO()
     joblib.dump(model, buffer)

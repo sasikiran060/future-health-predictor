@@ -3,8 +3,9 @@ from datetime import datetime, timezone
 from fpdf import FPDF
 
 SIMULATION_NOTICE = (
-    "Use fictional inputs. This educational scoring exercise has no clinical validation "
-    "and its points have no interpretation as disease probability."
+    "Use fictional inputs only. Default values are scenario examples. "
+    "The exercise adds points using demonstration rules. "
+    "These points cannot estimate disease risk, assess symptoms, or guide care."
 )
 
 

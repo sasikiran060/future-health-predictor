@@ -29,6 +29,14 @@ class IngestionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             collect("I'")
 
+    def test_confidence_interval_preserves_bounds(self):
+        row = {**example(), "low_confidence_limit": "8.1", "high_confidence_limit": "11.2"}
+        self.assertEqual(collect(fetch=lambda params: [row]), [row])
+        with self.assertRaisesRegex(ValueError, "outside"):
+            collect(fetch=lambda params: [{**row, "data_value": "12"}])
+        with self.assertRaisesRegex(ValueError, "Reversed"):
+            collect(fetch=lambda params: [{**row, "low_confidence_limit": "12"}])
+
     def test_retry_transient_http(self):
         error = HTTPError("https://example.invalid", 429, "Limit", {"Retry-After": "1"}, None)
         with patch("health_data.urlopen", side_effect=error) as opener, patch("health_data.time.sleep") as sleep:

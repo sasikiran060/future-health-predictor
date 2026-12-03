@@ -49,3 +49,13 @@ streamlit run app.py --server.address 127.0.0.1
 Open the FHIR sandbox page, choose a resource, and grant consent for the selected fictional resource. The sandbox exposes fixed read-only resource instances on loopback. The wearable provider interface requires subject-matched consent before accessing observations. A live provider requires an approved OAuth client, user consent, and protected token storage. Production FHIR requires approved credentials, authorization scopes, consent enforcement and revocation, audit logging, and a privacy and security review.
 
 See the [data documentation](docs/data-foundation.md) and [implementation tracker](IMPLEMENTATION_TRACKER.md) for provenance, measured results, and release gates.
+
+## Isolated Streamlit preview
+
+From the `future-health-v2` checkout, run:
+
+```sh
+docker compose -f compose.preview.yaml up --build --wait
+```
+
+Open `http://127.0.0.1:18501`. The preview binds to loopback and uses an isolated Compose project, a non-root process, a read-only container filesystem, and temporary scratch space. It starts without datasets, credentials, a database or a FHIR service. To preview populated pages, generate public aggregates with `python health_data.py` and `python research.py`, then use the read-only data mounts in the Docker command above with host port 18501. Start and stop the loopback preview independently using `docker compose -f compose.preview.yaml down`. CI exercises the preview locally on its runner.

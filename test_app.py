@@ -2,6 +2,7 @@ import secrets
 import threading
 import unittest
 from urllib.error import HTTPError
+from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
 
@@ -11,7 +12,9 @@ from simulations import MODULES
 
 
 class DashboardTests(unittest.TestCase):
-    def test_all_pages_and_simulation_forms(self):
+    @patch("PIL.Image.Image.save", side_effect=AssertionError("Unexpected image encoding"))
+    @patch("PIL.Image.open", side_effect=AssertionError("Unexpected image decoding"))
+    def test_all_pages_and_simulation_forms(self, image_open, image_save):
         app = AppTest.from_file("app.py").run()
         for page in app.sidebar.radio[0].options:
             app.sidebar.radio[0].set_value(page).run()
@@ -23,6 +26,9 @@ class DashboardTests(unittest.TestCase):
             self.assertFalse(app.exception, module)
             self.assertEqual(app.metric[0].label, "Simulation points")
             self.assertEqual(len(app.get("download_button")), 1)
+
+        image_open.assert_not_called()
+        image_save.assert_not_called()
 
     def test_pdf_bytes(self):
         pdf = simulation_pdf("Kidney", {"GFR (mL/min/1.73m²)": 90}, 0)

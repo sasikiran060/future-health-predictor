@@ -33,7 +33,10 @@ def select_snapshot():
 
 def population_page():
     st.header("Population health")
-    st.caption("CDC PLACES models county-level prevalence. Estimates describe populations.")
+    st.caption(
+        "CDC PLACES models county-level prevalence. Error bars show CDC’s published 95% confidence "
+        "intervals for county estimates."
+    )
     metadata = select_snapshot()
     if metadata:
         digest = metadata["sha256"]
@@ -100,10 +103,10 @@ def status_page():
 
 
 def research_page():
-    st.header("Heart disease research")
+    st.header("Historical heart disease cohort evaluation")
     st.caption(
         "Historical Cleveland referral cohort. The outcome is recorded angiographic disease "
-        "status. Estimates have limited generalizability and no external clinical validation."
+        "status at assessment. Results describe this cohort and have no external clinical validation."
     )
     evaluation = read_json(RESEARCH_ROOT / "evaluation.json")
     if not evaluation:
@@ -115,7 +118,11 @@ def research_page():
     for tab, split in ((validation, "validation"), (test, "test")):
         with tab:
             st.dataframe(pd.DataFrame(evaluation[split]).T.round(3))
-            st.caption("Precision, recall and F1 use a fixed 0.5 threshold. PR-AUC is average precision.")
+            st.caption("Precision, recall and F1 use a fixed 0.5 research threshold. Average precision summarizes the precision–recall curve.")
+            if split == "test" and "test_discrimination_ci_95" in evaluation:
+                st.subheader("Selected model’s 95% bootstrap intervals")
+                st.dataframe(pd.DataFrame(evaluation["test_discrimination_ci_95"]).T.round(3))
+                st.caption("Intervals describe sampling variability within this split, conditional on its class counts and the fitted model.")
     with explain:
         st.subheader("Calibration on the held-out test split")
         plot = pd.DataFrame(evaluation["calibration"])
@@ -127,9 +134,11 @@ def research_page():
         st.dataframe(pd.DataFrame(evaluation["subgroups"]).T)
         st.caption("Metrics are suppressed for groups under 20 records or with a single outcome class.")
     with st.expander("Evaluation provenance"):
-        st.json({key: evaluation[key] for key in (
-            "source", "sha256", "model_sha256", "seed", "split_sizes", "evaluated_utc",
-        )})
+        fields = (
+            "source", "input_mode", "sha256", "model_sha256", "seed", "source_rows",
+            "unique_predictor_rows", "split_sizes", "evaluated_utc",
+        )
+        st.json({key: evaluation[key] for key in fields if key in evaluation})
 
 
 def interoperability_page():

@@ -30,8 +30,8 @@ def brain():
 def heart():
     st.header("Heart education")
     with st.form("heart"):
-        cp = st.radio("Chest Pain Type", ["Typical Angina", "Atypical Angina", "Non-Anginal", "Asymptomatic"])
-        bp = st.slider("Resting BP (mmHg)", 80, 200, 120)
+        cp = st.radio("Chest Pain Type", ["Asymptomatic", "Typical Angina", "Atypical Angina", "Non-Anginal"])
+        bp = st.slider("Resting Systolic BP (mmHg)", 80, 200, 120)
         chol = st.slider("Cholesterol (mg/dL)", 100, 400, 210)
         fbs = st.radio("Fasting Blood Sugar > 120 mg/dL?", ["No", "Yes"]) == "Yes"
         restecg = st.radio("ECG Results", ["Normal", "ST-T Abnormality", "LV Hypertrophy"])
@@ -42,7 +42,7 @@ def heart():
         submitted = st.form_submit_button("Run educational simulation")
     if submitted:
         inputs = {
-            "Chest Pain": cp, "BP": bp, "Cholesterol": chol,
+            "Chest Pain": cp, "Systolic BP (mmHg)": bp, "Cholesterol": chol,
             "FBS > 120": fbs, "RestECG": restecg, "Heart Rate": hr,
             "Exercise Angina": exang, "Oldpeak": oldpeak, "ST Slope": slope
         }
