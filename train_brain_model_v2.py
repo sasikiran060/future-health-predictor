@@ -78,4 +78,4 @@ pipeline.fit(X, y)
 
 # Save
 joblib.dump(pipeline, "brain_model.pkl")
-print("✅ Smart Brain model with clinical data saved as brain_model.pkl")
+print("Synthetic brain simulation model saved as brain_model.pkl")

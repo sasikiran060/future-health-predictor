@@ -172,3 +172,10 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+
+# Local data and research artifacts
+/health_snapshots/
+/research_output/
+/private_data/
+*.sqlite3
+.env

@@ -1,24 +1,20 @@
-# Future Health 2.0 — data foundation
+# Data provenance and evaluation
 
-This development branch preserves the existing application. The first milestone is public aggregate healthcare ingestion, not patient monitoring or clinical prediction.
+| Source | Release, licensing, and schema | Use and limitations |
+| --- | --- | --- |
+| [CDC PLACES county estimates](https://catalog.data.gov/dataset/places-local-data-for-better-health-county-data-2024-release) | Public US federal data. PLACES publishes release-specific datasets. This pipeline pins the 2024 release, Socrata `swc5-untb`, and checks its revision daily when scheduled. Keys are county FIPS, measure ID, survey year, and prevalence type. Values include prevalence percentages and published confidence limits. | Counties are modeled from survey and Census inputs. Crude and age-adjusted estimates stay separate. Release year, survey year, source revision and ingestion time carry distinct meanings. A newer release requires reviewing its schema and updating the configured source. |
+| [CDC NHANES DEMO_J](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/DEMO_J.htm) | Public-use NCHS demographics file for the fixed 2017–2018 cycle. Survey files are released by cycle. Validated fields include respondent sequence, age, recorded gender, interview weight, masked strata and primary sampling unit. [CDC NHANES program](https://www.cdc.gov/nchs/nhanes/index.html). | Only age-band sample counts leave the loader. Age 80 is top-coded. Population inference requires survey weights and design-aware variance estimation. |
+| [UCI Heart Disease, Cleveland subset](https://archive.ics.uci.edu/dataset/45/heart+disease) | CC BY 4.0. Janosi, Steinbrunn, Pfisterer and Detrano (1989), DOI 10.24432/C52P4X. Fixed historical cohort. The processed Cleveland file has 303 rows, 13 fields and a diagnosis code (0–4). | Outcome maps codes 1–4 to recorded angiographic disease. Referral and time-period effects limit generalizability. Excluded `ca` and `thal` because the evaluation targets predictors available without those additional procedures. Age and recorded sex reflect the dataset definitions. |
+| [MIMIC-IV access](https://mimic.mit.edu/docs/faq/how-to-get-access.html) | Restricted PhysioNet dataset. Researcher credentialing, approved human-subjects training, and signed dataset-specific DUA are required. | Access, retrieval and integration are blocked by those prerequisites and require an authorized, controlled data environment. |
 
-## Source contract
+## Ingestion
 
-Start with CDC PLACES county-level public estimates via the Socrata API (dataset identifier to be verified against the current CDC catalog). Record source URL, dataset identifier, release year, retrieval UTC timestamp, schema and content checksum. Preserve published units and uncertainty intervals. Aggregate prevalence is not an individual disease probability.
+Source metadata provides a revision marker. An unchanged revision reuses the stored payload. A changed revision triggers a bounded state refresh. Pagination uses stable ordering, validates schema, rejects duplicate keys, and checks the source revision again after reads. SQLite and PostgreSQL store the latest successful data per revision plus immutable snapshots keyed by SHA-256. Files are published atomically and readers verify checksums. A per-state lock serializes runs sharing a local output directory. Use one scheduler per shared output directory. The command records failures with timestamps and sanitized error types. SQLite suits local development and PostgreSQL supports a shared durable backend.
 
-## Implementation gates
+The report and model outputs are generated locally. Public record-level source files, real patient data, restricted data and secrets belong outside version control.
 
-1. Verify the dataset endpoint, license, schema and update cadence.
-2. Implement bounded pagination, timeouts, retry/backoff and schema validation.
-3. Store versioned snapshots outside the public repository; publish only permitted aggregate outputs.
-4. Test duplicate detection, missing values, failed requests and repeat ingestion.
-5. Schedule daily checks for new releases; report last successful retrieval and source release separately.
-6. Add a read-only research dashboard after ingestion tests pass.
+## Research protocol
 
-NHANES and UCI clinical datasets are separate historical training candidates; verify licenses, target definitions, cohort limitations and leakage before training. Evaluate with held-out data and document calibration and subgroup limitations. No automatic clinical deployment.
+The evaluation deduplicates identical predictor rows before a stratified 60/20/20 train/validation/test split. Each estimator fits preprocessing exclusively on its training split. Validation average precision chooses among Logistic Regression, Random Forest and Gradient Boosting. The prevalence baseline estimates the training positive fraction. The fixed 0.5 threshold supports precision, recall and F1. Held-out probabilities support ROC-AUC, average precision, Brier score and calibration curves. Permutation importance uses held-out average precision. The protocol reports recorded-sex subgroups where both classes and at least 20 records are available. Small samples and correlated features limit interpretation, and local evaluation does not establish external clinical validity.
 
-FHIR sandbox integration is a later milestone. Do not ingest identifiable records, credentials or restricted datasets into GitHub or the public Streamlit app. Production patient integrations require authorization, consent, appropriate hosting and security review.
-
-## Existing application safety
-
-Synthetic models and heuristic scores are educational demonstrations, not validated clinical assessments. Correct misleading output, unused inputs, hardcoded clinical values and shared report files before promoting the branch. Preserve the main branch until reviewed and tested.
+The six education modules deliberately use fictional scenarios. The original pickles and trainers are retained for reproducibility. Both pickles were built against scikit-learn 1.4.2. The historical brain trainers produce different schemas despite sharing an output filename. Run historical trainers outside the checkout with a separate 1.4.2 environment to avoid overwriting the repository artifacts. The development app and public ingest jobs never execute them or load the serialized artifacts.
