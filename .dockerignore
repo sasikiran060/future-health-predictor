@@ -7,3 +7,7 @@
 !reports.py
 !research.py
 !simulations.py
+!dashboard_data.py
+!public_data_bundle.py
+!public_data/
+!public_data/*

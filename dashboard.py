@@ -1,34 +1,30 @@
-import hashlib
-import json
 import os
-import re
-from pathlib import Path
 from urllib.error import URLError
 
 import altair as alt
 import pandas as pd
 import streamlit as st
 
+from dashboard_data import data_root, load_cdc, load_research, read_json, snapshot_states
 from fhir_sandbox import Consent, RESOURCES, read_resource
-
-DATA_ROOT = Path(os.getenv("HEALTH_SNAPSHOT_DIR", "health_snapshots"))
-RESEARCH_ROOT = Path(os.getenv("HEALTH_RESEARCH_DIR", "research_output"))
-
-
-def read_json(path):
-    try:
-        return json.loads(path.read_bytes())
-    except FileNotFoundError:
-        return None
 
 
 def select_snapshot():
-    states = sorted(path.stem[7:] for path in DATA_ROOT.glob("latest-??.json"))
+    states = snapshot_states()
     if not states:
-        st.info("No CDC snapshot available. Run `python health_data.py` to collect one.")
-        return None
+        st.info("CDC population statistics are temporarily unavailable.")
+        return None, None, None
     state = st.selectbox("State", states)
-    return read_json(DATA_ROOT / f"latest-{state}.json")
+    metadata, frame, origin, local_problem = load_cdc(state)
+    if not metadata:
+        st.warning("A verified CDC snapshot for this state is unavailable.")
+    elif local_problem:
+        st.warning("The local snapshot could not be verified. Showing the bundled release.")
+    return metadata, frame, origin
+
+
+def freshness(origin, timestamp):
+    st.caption(f"{origin} · {timestamp}")
 
 
 def population_page():
@@ -37,19 +33,8 @@ def population_page():
         "CDC PLACES models county-level prevalence. Error bars show CDC’s published 95% confidence "
         "intervals for county estimates."
     )
-    metadata = select_snapshot()
+    metadata, frame, origin = select_snapshot()
     if metadata:
-        digest = metadata["sha256"]
-        try:
-            if not re.fullmatch("[a-f0-9]{64}", digest):
-                raise ValueError("Bad snapshot checksum")
-            payload = (DATA_ROOT / f"{digest}.json").read_bytes()
-            if hashlib.sha256(payload).hexdigest() != digest:
-                raise ValueError("Snapshot checksum mismatch")
-            frame = pd.DataFrame(json.loads(payload))
-        except (OSError, ValueError):
-            st.error("The CDC snapshot could not be verified.")
-            return
         measure = st.selectbox("Measure", sorted(frame["measure"].unique()))
         subset = frame[frame["measure"].eq(measure)].copy()
         estimate_type = st.selectbox("Estimate type", sorted(subset["data_value_type"].unique()))
@@ -75,30 +60,42 @@ def population_page():
         st.altair_chart(bars + intervals, width="stretch")
         st.dataframe(subset[["County", "Prevalence (%)", "Lower 95% CI", "Upper 95% CI", "Survey year"]],
                      hide_index=True)
-        st.caption(f'CDC dataset {metadata["dataset"]} · {metadata["release"]} release')
-    nhanes = read_json(RESEARCH_ROOT / "nhanes.json")
+        freshness(origin, f'CDC {metadata["release"]} release, retrieved {metadata["retrieved_utc"]}')
+    nhanes, nhanes_origin = load_research(
+        "nhanes.json", {"cycle", "unweighted_sample_age_counts", "retrieved_utc"},
+    )
     if nhanes:
+        freshness(nhanes_origin, f'NHANES file retrieved {nhanes["retrieved_utc"]}')
         st.subheader(f'NHANES {nhanes["cycle"]} survey sample')
         st.caption("Unweighted participant counts by age. These counts describe the sample.")
         counts = pd.Series(nhanes["unweighted_sample_age_counts"], name="Participants")
         st.bar_chart(counts)
+    else:
+        st.info("The NHANES summary is temporarily unavailable.")
 
 
 def status_page():
     st.header("Pipeline status")
-    for path in sorted(DATA_ROOT.glob("failure-??.json")):
+    for path in sorted(data_root().glob("failure-??.json")):
         failure = read_json(path)
-        st.error(f'{path.stem[-2:]} ingestion failed ({failure["error_type"]}) at {failure["checked_utc"]}.')
-    metadata = select_snapshot()
+        if failure:
+            st.warning(f'{path.stem[-2:]} ingestion failed ({failure.get("error_type", "error")}) '
+                       f'at {failure.get("checked_utc", "an unknown time")}.')
+    metadata, _, origin = select_snapshot()
     if metadata:
         a, b, c = st.columns(3)
         a.metric("CDC release", metadata["release"])
         b.metric("County estimates", metadata["rows"])
         c.metric("Missing prevalence", metadata["missing_values"])
-        st.write("Last successful check", metadata["checked_utc"])
+        st.write("Serving", origin)
+        if "checked_utc" in metadata:
+            st.write("Last successful pipeline check", metadata["checked_utc"])
+        else:
+            st.caption("The bundled release remains available offline. This app does not poll CDC.")
         st.write("Snapshot retrieved", metadata["retrieved_utc"])
         st.write("Source revision", pd.to_datetime(metadata["source_revision"], unit="s", utc=True))
-        st.write("Status", metadata["status"])
+        if "status" in metadata:
+            st.write("Pipeline status", metadata["status"])
         st.code(metadata["sha256"])
 
 
@@ -108,12 +105,15 @@ def research_page():
         "Historical Cleveland referral cohort. The outcome is recorded angiographic disease "
         "status at assessment. Results describe this cohort and have no external clinical validation."
     )
-    evaluation = read_json(RESEARCH_ROOT / "evaluation.json")
+    evaluation, origin = load_research("evaluation.json", {
+        "version", "selected", "validation", "test", "calibration",
+        "importance", "subgroups", "evaluated_utc",
+    })
     if not evaluation:
-        st.info("Run `python research.py` to generate cohort evaluation artifacts.")
+        st.info("The historical cohort evaluation is temporarily unavailable.")
         return
     st.write(f'Selected by validation average precision · {evaluation["selected"]}')
-    st.caption(evaluation["version"])
+    freshness(origin, f'{evaluation["version"]}, evaluated {evaluation["evaluated_utc"]}')
     validation, test, explain = st.tabs(["Validation", "Held-out test", "Explainability"])
     for tab, split in ((validation, "validation"), (test, "test")):
         with tab:
@@ -143,12 +143,16 @@ def research_page():
 
 def interoperability_page():
     st.header("FHIR R4 sandbox")
+    token = os.getenv("FHIR_SANDBOX_TOKEN")
+    if not token:
+        st.info("The local FHIR sandbox is disabled in this deployment. Population and research pages are available.")
+        return
     kind = st.selectbox("FHIR resource type", list(RESOURCES))
     consent = st.checkbox("Allow this session to read the selected fictional resource", key=f"consent_{kind}")
     if st.button("Read fictional resource", disabled=not consent):
         try:
             payload = read_resource(
-                kind, Consent("demo", frozenset({f"{kind}.read"})), os.getenv("FHIR_SANDBOX_TOKEN"),
+                kind, Consent("demo", frozenset({f"{kind}.read"})), token,
             )
         except (URLError, OSError, ValueError):
             st.error("Sandbox unavailable or access denied. Check the local server and token.")

@@ -43,3 +43,15 @@ GitHub confirmed that the connected account and repository owner both match `sas
 - Local Python 3.11.18 resolution and `pip check` passed with Streamlit 1.68.0 and Pillow 13.0.0. The strict dependency audit found zero known vulnerabilities. Local tests passed all 13 tests, including PostgreSQL, and Streamlit returned HTTP 200 for its homepage and health endpoint.
 - CDC reproduced 8,160 rows at SHA-256 `8bc0b0bafa304c0dd46791be2a4769c33ff6907099ceb48f2432d7dd72fc7a1b` with all 8,160 published estimate intervals complete and containing the estimate. NHANES reproduced 9,254 records and the prior XPT digest. Cleveland retained 303 unique predictor rows, reproduced the 181/61/61 split and selected Random Forest by validation average precision. The selected model’s 61-row held-out ROC-AUC was 0.9513 (95% bootstrap interval 0.8961–0.9903), and average precision was 0.9439 (0.8843–0.9888). The saved model artifact passed its checksum check. [CDC interval methodology](https://www.cdc.gov/places/methodology/index.html)
 - Release assessment: no dependency-audit or verification blocker remains for the isolated research preview. Production deployment requires approval. Clinical use remains blocked by lack of independent validation, and live integrations remain blocked by the authorization and data governance gates above. The persistent scheduler still needs to be registered on an approved host.
+
+## Community Cloud preparation
+
+Baseline: `0b3e4986c3e86f2a220aa04c2fd0b52562ac4b64`. Confirmed PR #1 is open from the owner’s `future-health-v2` branch into `main`.
+
+| Requirement | Implementation and verification |
+| --- | --- |
+| Empty deployment, data availability, freshness and recovery | Bundle verification tests exercise the first session and a cold restart without local folders or upstream APIs. Public Illinois county estimates, NHANES age-band counts and Cleveland metrics load directly from checksummed release artifacts. An unreadable local artifact falls back to the bundle. The app shows release/cycle, retrieval/evaluation time and artifact origin. |
+| Caching and resource limits | Eight-entry per-process cache with a one-hour TTL, file-version invalidation, size-limited reads and no in-app ingestion or training. CI tests the preview container with one CPU and 650 MiB of memory. Hosted Community Cloud quotas and routing still require an approved separate deployment. |
+| No restricted data or secrets | The bundle contains county estimates and aggregate research outputs only. The builder retains provenance and checksums. CI scans history for secrets and tests the small bundle allowlist. |
+| FHIR and educational use | The default app clearly reports that the local FHIR service is disabled. An unreachable configured sandbox fails gracefully. The app carries an educational/research disclosure on every page. |
+| Deployment and PR | Python 3.11, branch `future-health-v2`, entry point `app.py`. See [deployment and recovery documentation](docs/community-cloud.md). The release will be verified on the exact PR head. Production and clinical use remain approval-gated. |

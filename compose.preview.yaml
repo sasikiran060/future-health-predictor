@@ -8,6 +8,8 @@ services:
       HOME: /tmp
       STREAMLIT_BROWSER_GATHER_USAGE_STATS: "false"
     read_only: true
+    mem_limit: 650m
+    cpus: 1.0
     tmpfs:
       - /tmp:size=64m,mode=1777
     cap_drop: [ALL]

@@ -5,6 +5,7 @@ from simulations import simulation_page
 
 st.set_page_config(page_title="Future Health Predictor 2.0", layout="wide")
 st.title("Future Health Predictor 2.0")
+st.caption("Educational and research use only. The app cannot assess symptoms or guide medical care.")
 
 pages = {
     "Population health": population_page,

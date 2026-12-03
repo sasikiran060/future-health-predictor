@@ -58,4 +58,12 @@ From the `future-health-v2` checkout, run:
 docker compose -f compose.preview.yaml up --build --wait
 ```
 
-Open `http://127.0.0.1:18501`. The preview binds to loopback and uses an isolated Compose project, a non-root process, a read-only container filesystem, and temporary scratch space. It starts without datasets, credentials, a database or a FHIR service. To preview populated pages, generate public aggregates with `python health_data.py` and `python research.py`, then use the read-only data mounts in the Docker command above with host port 18501. Start and stop the loopback preview independently using `docker compose -f compose.preview.yaml down`. CI exercises the preview locally on its runner.
+Open `http://127.0.0.1:18501`. The preview binds to loopback and uses an isolated Compose project, a non-root process, a read-only container filesystem, and temporary scratch space. It starts with the bundled public aggregates and needs no credentials, database or FHIR service. To preview refreshed local aggregates, generate them with `python health_data.py` and `python research.py`, then use the read-only data mounts in the Docker command above with host port 18501. Start and stop the loopback preview independently using `docker compose -f compose.preview.yaml down`. CI exercises the preview locally on its runner.
+
+## Streamlit Community Cloud
+
+Use repository `sasikiran060/future-health-predictor`, branch `future-health-v2`, entry point `app.py`, and select **Python 3.11** under Advanced settings. A separate preview should use its own app URL. The existing production app uses branch `main` and requires a separate release decision.
+
+No startup command, writable data directory, database or secrets are required. The app reads the reviewed public release assets checked into `public_data/`. It recovers the same data after hibernation, restart or storage loss. Source dates and bundle status are displayed in the app. The local FHIR sandbox stays disabled without local configuration.
+
+See [Community Cloud deployment and data refresh](docs/community-cloud.md).
