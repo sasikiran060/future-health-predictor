@@ -63,7 +63,8 @@ jobs:
           docker stats --no-stream --format '{{.Name}} {{.MemUsage}}' | tee -a "$GITHUB_STEP_SUMMARY"
   browser:
     if: github.ref == 'refs/heads/future-health-v2'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -80,8 +81,10 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install -r requirements.txt playwright==1.65.3
-      - run: python -m playwright install --with-deps chromium
+      - run: google-chrome --version
       - name: Test 3D and worksheet interactions in Chromium
+        env:
+          ANATOMY_CHROME_CHANNEL: chrome
         run: |
           python -m streamlit run app.py --server.address 127.0.0.1 --server.port 18501 --server.headless true --browser.gatherUsageStats false > /tmp/anatomy-streamlit.log 2>&1 &
           server=$!

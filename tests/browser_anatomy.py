@@ -150,7 +150,10 @@ def test_responsive_and_fallback(browser):
 if __name__ == "__main__":
     EVIDENCE.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(args=["--enable-unsafe-swiftshader", "--use-gl=angle", "--use-angle=swiftshader"])
+        browser = playwright.chromium.launch(
+            channel=os.getenv("ANATOMY_CHROME_CHANNEL") or None,
+            args=["--enable-unsafe-swiftshader", "--use-gl=angle", "--use-angle=swiftshader"],
+        )
         evidence = test_webgl(browser)
         test_responsive_and_fallback(browser)
         browser.close()
