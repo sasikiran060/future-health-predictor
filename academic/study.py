@@ -176,8 +176,8 @@ def classification(x, y):
     estimator = tree[-1]
     fitted_tree = estimator.tree_
     children = [fitted_tree.children_left[0], fitted_tree.children_right[0]]
-    impurity = {"criterion": estimator.criterion, "depth": estimator.get_depth(),
-                "leaves": estimator.get_n_leaves(), "root_impurity": float(fitted_tree.impurity[0])}
+    impurity = {"criterion": estimator.criterion, "depth": int(estimator.get_depth()),
+                "leaves": int(estimator.get_n_leaves()), "root_impurity": float(fitted_tree.impurity[0])}
     if children[0] >= 0:
         weights = fitted_tree.weighted_n_node_samples[children] / fitted_tree.weighted_n_node_samples[0]
         impurity["root_split_reduction"] = float(fitted_tree.impurity[0] - weights @ fitted_tree.impurity[children])

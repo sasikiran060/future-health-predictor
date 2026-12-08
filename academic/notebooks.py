@@ -61,6 +61,7 @@ assert len(itemsets) == warehouse["fp_growth"]["matched_itemsets"]
 from IPython.display import Image, display
 evaluation, fitted_tree = study.classification(x, y)
 print(evaluation["selected"], evaluation["training_example_distances"])
+print(evaluation["tree"])
 display(pd.DataFrame(evaluation["models"]).T)
 display(Image(filename="academic/results/classification.png"))
 display(Image(filename="academic/results/tree.png"))"""),

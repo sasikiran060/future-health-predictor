@@ -229,8 +229,8 @@
         "cv_ap_mean": 0.4586734693877551,
         "cv_ap_std": 0.0064670589598066555,
         "parameters": {},
-        "search_and_refit_seconds": 0.08403148799698101,
-        "mean_fold_fit_seconds": 0.008331680297851562,
+        "search_and_refit_seconds": 0.21557703000144102,
+        "mean_fold_fit_seconds": 0.01966519355773926,
         "n": 61,
         "positives": 28,
         "precision": 0.0,
@@ -251,7 +251,7 @@
             0
           ]
         ],
-        "inference_seconds": 0.004830030997254653
+        "inference_seconds": 0.009180388999084244
       },
       "K-nearest neighbors": {
         "cv_ap_mean": 0.8253984889002546,
@@ -260,8 +260,8 @@
           "kneighborsclassifier__metric": "manhattan",
           "kneighborsclassifier__n_neighbors": 15
         },
-        "search_and_refit_seconds": 0.7903527880007459,
-        "mean_fold_fit_seconds": 0.01005568504333496,
+        "search_and_refit_seconds": 1.9400513239997963,
+        "mean_fold_fit_seconds": 0.024126529693603516,
         "n": 61,
         "positives": 28,
         "precision": 0.8064516129032258,
@@ -282,7 +282,7 @@
             25
           ]
         ],
-        "inference_seconds": 0.004839929999434389
+        "inference_seconds": 0.011535885998455342
       },
       "Decision tree": {
         "cv_ap_mean": 0.6853011680837641,
@@ -292,8 +292,8 @@
           "decisiontreeclassifier__criterion": "gini",
           "decisiontreeclassifier__max_depth": 4
         },
-        "search_and_refit_seconds": 1.0530597479992139,
-        "mean_fold_fit_seconds": 0.01029973030090332,
+        "search_and_refit_seconds": 1.8684084650012664,
+        "mean_fold_fit_seconds": 0.01803417205810547,
         "n": 61,
         "positives": 28,
         "precision": 0.75,
@@ -314,7 +314,7 @@
             24
           ]
         ],
-        "inference_seconds": 0.004869630996836349
+        "inference_seconds": 0.010175487997912569
       },
       "Logistic regression": {
         "cv_ap_mean": 0.8533302683948445,
@@ -322,8 +322,8 @@
         "parameters": {
           "logisticregression__C": 0.1
         },
-        "search_and_refit_seconds": 0.29286955399948056,
-        "mean_fold_fit_seconds": 0.010325908660888672,
+        "search_and_refit_seconds": 0.521925483000814,
+        "mean_fold_fit_seconds": 0.021088886260986327,
         "n": 61,
         "positives": 28,
         "precision": 0.8888888888888888,
@@ -344,7 +344,7 @@
             24
           ]
         ],
-        "inference_seconds": 0.004677728997194208
+        "inference_seconds": 0.008761189998040209
       },
       "Random forest": {
         "cv_ap_mean": 0.8400517680033233,
@@ -352,8 +352,8 @@
         "parameters": {
           "randomforestclassifier__min_samples_leaf": 5
         },
-        "search_and_refit_seconds": 1.7342725759990572,
-        "mean_fold_fit_seconds": 0.15961527824401855,
+        "search_and_refit_seconds": 3.4495758339980966,
+        "mean_fold_fit_seconds": 0.28882551193237305,
         "n": 61,
         "positives": 28,
         "precision": 0.8387096774193549,
@@ -374,7 +374,7 @@
             26
           ]
         ],
-        "inference_seconds": 0.009995461998187238
+        "inference_seconds": 0.02561876900290372
       },
       "Gradient boosting": {
         "cv_ap_mean": 0.7716360160957401,
@@ -382,8 +382,8 @@
         "parameters": {
           "gradientboostingclassifier__n_estimators": 50
         },
-        "search_and_refit_seconds": 1.0747675950005942,
-        "mean_fold_fit_seconds": 0.06292147636413574,
+        "search_and_refit_seconds": 2.2266810339970107,
+        "mean_fold_fit_seconds": 0.12784128189086913,
         "n": 61,
         "positives": 28,
         "precision": 0.8666666666666667,
@@ -404,7 +404,7 @@
             26
           ]
         ],
-        "inference_seconds": 0.004739930001960602
+        "inference_seconds": 0.011397386999306036
       },
       "Gaussian naive Bayes": {
         "cv_ap_mean": 0.8350574109235447,
@@ -412,8 +412,8 @@
         "parameters": {
           "gaussiannb__var_smoothing": 1e-09
         },
-        "search_and_refit_seconds": 0.1722503719975066,
-        "mean_fold_fit_seconds": 0.009026432037353515,
+        "search_and_refit_seconds": 0.28554297300070175,
+        "mean_fold_fit_seconds": 0.017700910568237305,
         "n": 61,
         "positives": 28,
         "precision": 0.5555555555555556,
@@ -434,7 +434,7 @@
             25
           ]
         ],
-        "inference_seconds": 0.00447562800036394
+        "inference_seconds": 0.012163684998085955
       }
     },
     "curves": {
@@ -1231,6 +1231,13 @@
       "euclidean": 1.1005399958916515,
       "manhattan": 2.2804298580544455,
       "cosine_similarity": 0.53708782181541
+    },
+    "tree": {
+      "criterion": "gini",
+      "depth": 4,
+      "leaves": 15,
+      "root_impurity": 0.4965849327231746,
+      "root_split_reduction": 0.11767866727145465
     }
   },
   "exploration": {
@@ -1419,7 +1426,7 @@
   "patterns": {
     "support": 0.1,
     "confidence": 0.6,
-    "seconds": 0.010033511000074213,
+    "seconds": 0.036002122000354575,
     "n": 303,
     "itemsets": [
       {
