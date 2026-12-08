@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import time
 from pathlib import Path
 from urllib.parse import urlparse
@@ -43,6 +44,7 @@ def test_webgl(browser):
     page.screenshot(path=EVIDENCE / "landing.png", full_page=True)
 
     viewport = frame.locator(".viewport")
+    expect(viewport).to_have_attribute("data-camera", re.compile(r"^-?\d"))
     initial = viewport.get_attribute("data-camera")
     x, y = box["x"] + box["width"] * .35, box["y"] + box["height"] * .55
     page.mouse.move(x, y)
@@ -111,6 +113,23 @@ def test_webgl(browser):
             expect(page.get_by_text("200", exact=True).first).to_be_visible()
             page.get_by_role("button", name="Run educational simulation").click()
             expect(page.get_by_role("button", name="Download educational worksheet")).to_be_visible()
+
+    page.get_by_text("Population health", exact=True).first.click()
+    frame = atlas(page)
+    ready(frame)
+    frame.get_by_text("Labels and physiological illustrations").click()
+    frame.get_by_role("textbox", name="Label for Heart").fill("Cardiac anatomy")
+    expect(frame.locator(".organ-anchor")).to_have_text("Cardiac anatomy")
+    frame.get_by_role("checkbox", name="Animate heart and lungs").check()
+    pressure = frame.get_by_role("slider", name=re.compile("Illustrative systolic pressure"))
+    pressure.press("End")
+    expect(frame.get_by_role("meter")).to_have_attribute("value", "200")
+    frame.get_by_role("button", name="Full screen").click()
+    frame.get_by_role("button", name="Exit expanded view").click()
+    page.screenshot(path=EVIDENCE / "anatomy-illustrations.png", full_page=True)
+    page.get_by_text("CSC 533 data mining", exact=True).first.click()
+    expect(page.get_by_role("heading", name="CSC 533 data mining")).to_be_visible()
+    page.screenshot(path=EVIDENCE / "academic.png", full_page=True)
 
     assert not errors, errors
     assert not external, external

@@ -31,6 +31,7 @@ function Camera({active, isolated, targets, reduced, command, onCamera}) {
     orbit.addEventListener('start', interrupt);
     controls.current = orbit;
     orbit.update();
+    update();
     return () => { orbit.dispose(); controls.current = null; };
   }, [camera, gl, invalidate, reduced, onCamera]);
 
@@ -80,7 +81,28 @@ function Camera({active, isolated, targets, reduced, command, onCamera}) {
   return null;
 }
 
-function Anatomy({active, isolated, hovered, onHover, onChoose, onTargets}) {
+function Anatomy({active, isolated, hovered, onHover, onChoose, onTargets, rate, motion}) {
+  const animated = useRef({});
+  useFrame(({clock}) => {
+    if (!motion) return;
+    const elapsed = clock.getElapsedTime();
+    for (const [key, period] of [['Heart', 60 / rate], ['Lungs', 4]]) {
+      const mesh = animated.current[key];
+      const center = assets.targets[key]?.center;
+      if (!mesh || !center) continue;
+      const pulse = (1 - Math.cos(elapsed * 2 * Math.PI / period)) / 2;
+      const scale = 1 + (key === 'Heart' ? .065 : .035) * pulse;
+      mesh.scale.setScalar(scale);
+      mesh.position.copy(center).multiplyScalar(1 - scale);
+    }
+  });
+  useEffect(() => {
+    if (motion) return;
+    Object.values(animated.current).forEach(mesh => {
+      mesh?.scale.setScalar(1);
+      mesh?.position.set(0, 0, 0);
+    });
+  }, [motion]);
   const {scene} = useLoader(GLTFLoader, modelUrl, loader => loader.setMeshoptDecoder(MeshoptDecoder));
   const assets = useMemo(() => {
     const nodes = [];
@@ -104,6 +126,7 @@ function Anatomy({active, isolated, hovered, onHover, onChoose, onTargets}) {
 
   return assets.nodes.map(({key, geometry, organ}) => (
     <mesh key={key} geometry={geometry}
+      ref={key === 'Heart' || key === 'Lungs' ? node => { animated.current[key] = node; } : undefined}
       visible={!isolated || key === active} renderOrder={organ ? 0 : 1}
       onPointerOver={organ ? e => { e.stopPropagation(); onHover(key); } : undefined}
       onPointerOut={organ ? () => onHover(null) : undefined}
@@ -117,21 +140,39 @@ function Anatomy({active, isolated, hovered, onHover, onChoose, onTargets}) {
   ));
 }
 
-export default function Body({active, isolated, hovered, onHover, onChoose, reduced, command}) {
+function Anchor({target, label}) {
+  const point = useMemo(() => new Vector3(), []);
+  useFrame(({camera}) => {
+    if (!target || !label.current) return;
+    point.copy(target.center).project(camera);
+    label.current.style.left = `${(point.x + 1) * 50}%`;
+    label.current.style.top = `${(1 - point.y) * 50}%`;
+    label.current.style.visibility = Math.abs(point.x) <= 1 && Math.abs(point.y) <= 1 && point.z <= 1
+      ? 'visible' : 'hidden';
+  });
+  return null;
+}
+
+export default function Body({active, isolated, hovered, onHover, onChoose, reduced, command,
+  rate, animate, name}) {
   const [targets, setTargets] = useState({});
   const viewport = useRef(null);
+  const label = useRef(null);
+  const motion = animate && !reduced;
   const setCamera = useCallback(value => {
     if (viewport.current) viewport.current.dataset.camera = value;
   }, []);
   return <div className="viewport" ref={viewport} data-model-ready={Object.keys(targets).length === 6}
     aria-label="Interactive anatomical model">
-    <Canvas dpr={[1, 1.45]} frameloop="demand" camera={{position:[.3,.12,2.63], fov:42, near:.02, far:14}}
+    <Canvas dpr={[1, 1.45]} frameloop={motion ? 'always' : 'demand'} camera={{position:[.3,.12,2.63], fov:42, near:.02, far:14}}
       fallback={<div className="stage-message">WebGL is unavailable. Select an organ from the list.</div>}>
       <hemisphereLight args={['#bce2f4', '#896354', 2.05]}/>
       <directionalLight color="#fff5ec" position={[3,3,5]} intensity={2}/>
       <directionalLight color="#7cc4e4" position={[-3,1,-2]} intensity={1.2}/>
       <Camera {...{active, isolated, targets, reduced, command}} onCamera={setCamera}/>
-      <Anatomy {...{active, isolated, hovered, onHover, onChoose}} onTargets={setTargets}/>
+      <Anchor target={targets[active]} label={label}/>
+      <Anatomy {...{active, isolated, hovered, onHover, onChoose, rate, motion}} onTargets={setTargets}/>
     </Canvas>
+    {targets[active] && <span className="organ-anchor" ref={label} aria-hidden="true">{name}</span>}
   </div>;
 }

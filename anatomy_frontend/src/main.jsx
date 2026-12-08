@@ -42,6 +42,30 @@ function Studio({moduleName, allowWebgl = true}) {
   const [isolated, setIsolated] = useState(!!moduleName);
   const [hovered, setHover] = useState(null);
   const [command, setCommand] = useState(null);
+  const [labels, setLabels] = useState({});
+  const [rate, setRate] = useState(75);
+  const [pressure, setPressure] = useState(120);
+  const [animate, setAnimate] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+  const studio = useRef(null);
+  const name = labels[active]?.trim() || organs[active].name;
+  useEffect(() => {
+    const changed = () => setFullscreen(document.fullscreenElement === studio.current);
+    document.addEventListener('fullscreenchange', changed);
+    return () => document.removeEventListener('fullscreenchange', changed);
+  }, []);
+  async function toggleFullscreen() {
+    if (fullscreen) await document.exitFullscreen();
+    else if (expanded) setExpanded(false);
+    else {
+      try {
+        await studio.current.requestFullscreen();
+      } catch {
+        setExpanded(true);
+      }
+    }
+  }
   const [webgl] = useState(() => allowWebgl && webGLAvailable());
   const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
   const focus = organs[hovered || active];
@@ -61,12 +85,12 @@ function Studio({moduleName, allowWebgl = true}) {
     const actions = {ArrowLeft:'left', ArrowRight:'right', '+':'in', '-':'out', Home:'reset'};
     if (actions[e.key]) { e.preventDefault(); move(actions[e.key]); }
   };
-  return <div className={moduleName ? 'studio compact' : 'studio'}>
+  return <div ref={studio} className={`studio ${moduleName ? 'compact' : ''} ${expanded ? 'expanded' : ''}`}>
     <section className="stage" tabIndex={0} aria-label="Anatomy model. Arrow keys rotate. Plus or minus zoom. Home resets."
       onKeyDown={keyboard}>
       <div className="stage-top"><span>Human atlas</span><span>{isolated ? 'Isolated view' : 'Anterior overview'}</span></div>
       {webgl ? <RenderBoundary><Suspense fallback={<div className="stage-message" role="status">Loading anatomical meshes…</div>}>
-        <Body {...{active, isolated, hovered, reduced, command}} onHover={setHover} onChoose={choose}/>
+        <Body {...{active, isolated, hovered, reduced, command, rate, animate, name}} onHover={setHover} onChoose={choose}/>
       </Suspense></RenderBoundary> : <div className="stage-message">
         <div><strong>3D viewing is unavailable</strong><p>Explore the organ descriptions and open any educational module.</p></div>
       </div>}
@@ -76,6 +100,7 @@ function Studio({moduleName, allowWebgl = true}) {
           <button onClick={() => move('out')} aria-label="Zoom out">−</button>
           <button onClick={() => move('in')} aria-label="Zoom in">+</button>
           <button onClick={() => move('reset')}>Reset view</button>
+          <button onClick={toggleFullscreen}>{fullscreen || expanded ? 'Exit expanded view' : 'Full screen'}</button>
         </div>}
       </div>
     </section>
@@ -91,6 +116,24 @@ function Studio({moduleName, allowWebgl = true}) {
       <button className="primary" onClick={() => Streamlit.setComponentValue({module: active, nonce: Date.now()})}>
         Open {active.toLowerCase()} module
       </button>
+      {webgl && <details className="atlas-settings">
+        <summary>Labels and physiological illustrations</summary>
+        <label>Label for {organs[active].name}
+          <input value={labels[active] ?? organs[active].name} maxLength={40}
+            onChange={event => setLabels({...labels, [active]: event.target.value})}/>
+        </label>
+        <label><input type="checkbox" checked={animate}
+          onChange={event => setAnimate(event.target.checked)}/> Animate heart and lungs</label>
+        <label>Illustrative heart rate <output>{rate} bpm</output>
+          <input type="range" aria-label="Illustrative heart rate" min="40" max="200" value={rate} onChange={event => setRate(Number(event.target.value))}/>
+        </label>
+        <label>Illustrative systolic pressure <output>{pressure} mmHg</output>
+          <input type="range" aria-label="Illustrative systolic pressure" min="80" max="200" value={pressure}
+            onChange={event => setPressure(Number(event.target.value))}/>
+        </label>
+        <meter min="80" max="200" value={pressure} aria-label="Fictional systolic pressure"/>
+        <p>Educational illustrations use fictional inputs and a fixed breathing cadence.</p>
+      </details>}
       <p className="credit">BodyParts3D · DBCLS · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></p>
     </aside>
   </div>;

@@ -64,3 +64,25 @@ legend{font-weight:650}
 .gauge{transition:--progress .3s ease-out}
 .signal-dot{display:inline-block;width:7px;height:7px;margin-right:.5rem;background:#80d9de;border-radius:50%;animation:beat var(--beat) ease-out infinite}
 @keyframes beat{0%,80%,100%{opacity:.5}12%{opacity:1}}
+.organ-anchor {
+  position: absolute;
+  transform: translate(9px, -110%);
+  visibility: hidden;
+  pointer-events: none;
+  border-left: 2px solid var(--cyan);
+  border-radius: 4px;
+  background: #0b1e2ded;
+  padding: .25rem .5rem;
+  color: #edf6fb;
+  font-size: .75rem;
+  max-width: 40%;
+  overflow-wrap: anywhere;
+}
+.atlas-settings { color: var(--muted); font-size: .86rem; }
+.atlas-settings summary { cursor: pointer; color: #edf6fb; }
+.atlas-settings label { display: block; margin: .65rem 0; }
+.atlas-settings label input:not([type="checkbox"]) { display: block; width: 100%; }
+.atlas-settings meter { width: 100%; }
+.studio.expanded .stage, .studio:fullscreen .stage { min-height: 82vh; }
+.studio:fullscreen { background: #081523; padding: 12px; overflow: auto; }
+.stage-bottom .view-actions { flex-wrap: wrap; justify-content: flex-end; }
