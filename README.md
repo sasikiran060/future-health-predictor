@@ -71,3 +71,7 @@ See [Community Cloud deployment and data refresh](docs/community-cloud.md).
 ## Anatomy and cardiovascular studio
 
 The home view includes a local WebGL human atlas with rotation, zoom and selectable organ isolation. Each educational module opens with its corresponding organ, and the heart module has an interactive fictional vital-sign panel. See [component build, browser verification and asset credits](docs/anatomy-studio.md). The served frontend is included in the repository, so hosted Streamlit needs Python only.
+
+## CSC 533 academic study
+
+The [academic guide](academic/README.md) links to executable notebooks, source references, experiment results, and the project report. The [coverage matrix](CSC533_SYLLABUS_COVERAGE.md) maps the work to course materials.

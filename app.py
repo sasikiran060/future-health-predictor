@@ -1,5 +1,6 @@
 import streamlit as st
 
+from academic_dashboard import academic_page
 from anatomy_component import anatomy_view
 from dashboard import interoperability_page, population_page, research_page, status_page
 from simulations import simulation_page
@@ -24,6 +25,7 @@ pages = {
     "Population health": population_page,
     "Pipeline status": status_page,
     "Model evaluation": research_page,
+    "CSC 533 data mining": academic_page,
     "Educational simulations": simulation_page,
     "FHIR sandbox": interoperability_page,
 }
