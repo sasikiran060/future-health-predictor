@@ -1,0 +1,1393 @@
+{
+  "catalog": "hive",
+  "spark_version": "3.5.2",
+  "queries": {
+    "group_by": "SELECT age_band, COUNT(*) n FROM cohort GROUP BY age_band ORDER BY age_band",
+    "rollup": "SELECT age_band, pain_code, GROUPING_ID() subtotal, COUNT(*) n\n        FROM cohort GROUP BY ROLLUP(age_band, pain_code) ORDER BY subtotal, age_band, pain_code",
+    "cube": "SELECT age_band, pain_code, GROUPING_ID() subtotal, COUNT(*) n\n        FROM cohort GROUP BY CUBE(age_band, pain_code) ORDER BY subtotal, age_band, pain_code",
+    "grouping_sets": "SELECT age_band, pain_code, GROUPING_ID() subtotal, COUNT(*) n\n        FROM cohort GROUP BY GROUPING SETS ((age_band), (pain_code), ())\n        ORDER BY subtotal, age_band, pain_code",
+    "slice": "SELECT age_band, COUNT(*) n FROM cohort WHERE pain_code = 4 GROUP BY age_band ORDER BY age_band",
+    "dice": "SELECT age_band, pain_code, COUNT(*) n FROM cohort\n        WHERE pain_code IN (3, 4) AND age_band IN ('45\u201354', '55\u201364')\n        GROUP BY age_band, pain_code ORDER BY age_band, pain_code",
+    "drill_down": "SELECT age_band, age, COUNT(*) n FROM cohort\n        WHERE age_band = '55\u201364' GROUP BY age_band, age ORDER BY age",
+    "pivot": "SELECT * FROM (SELECT age_band, pain_code FROM cohort) PIVOT\n        (COUNT(*) FOR pain_code IN (1, 2, 3, 4)) ORDER BY age_band"
+  },
+  "aggregates": {
+    "group_by": [
+      {
+        "age_band": "45\u201354",
+        "n": 88
+      },
+      {
+        "age_band": "55\u201364",
+        "n": 119
+      },
+      {
+        "age_band": "65+",
+        "n": 41
+      },
+      {
+        "age_band": "\u226444",
+        "n": 55
+      }
+    ],
+    "rollup": [
+      {
+        "age_band": "45\u201354",
+        "pain_code": 1,
+        "subtotal": 0,
+        "n": 4
+      },
+      {
+        "age_band": "45\u201354",
+        "pain_code": 2,
+        "subtotal": 0,
+        "n": 16
+      },
+      {
+        "age_band": "45\u201354",
+        "pain_code": 3,
+        "subtotal": 0,
+        "n": 32
+      },
+      {
+        "age_band": "45\u201354",
+        "pain_code": 4,
+        "subtotal": 0,
+        "n": 36
+      },
+      {
+        "age_band": "55\u201364",
+        "pain_code": 1,
+        "subtotal": 0,
+        "n": 11
+      },
+      {
+        "age_band": "55\u201364",
+        "pain_code": 2,
+        "subtotal": 0,
+        "n": 17
+      },
+      {
+        "age_band": "55\u201364",
+        "pain_code": 3,
+        "subtotal": 0,
+        "n": 21
+      },
+      {
+        "age_band": "55\u201364",
+        "pain_code": 4,
+        "subtotal": 0,
+        "n": 70
+      },
+      {
+        "age_band": "65+",
+        "pain_code": 1,
+        "subtotal": 0,
+        "n": 4
+      },
+      {
+        "age_band": "65+",
+        "pain_code": 2,
+        "subtotal": 0,
+        "n": 4
+      },
+      {
+        "age_band": "65+",
+        "pain_code": 3,
+        "subtotal": 0,
+        "n": 14
+      },
+      {
+        "age_band": "65+",
+        "pain_code": 4,
+        "subtotal": 0,
+        "n": 19
+      },
+      {
+        "age_band": "\u226444",
+        "pain_code": 1,
+        "subtotal": 0,
+        "n": 4
+      },
+      {
+        "age_band": "\u226444",
+        "pain_code": 2,
+        "subtotal": 0,
+        "n": 13
+      },
+      {
+        "age_band": "\u226444",
+        "pain_code": 3,
+        "subtotal": 0,
+        "n": 19
+      },
+      {
+        "age_band": "\u226444",
+        "pain_code": 4,
+        "subtotal": 0,
+        "n": 19
+      },
+      {
+        "age_band": "45\u201354",
+        "pain_code": null,
+        "subtotal": 1,
+        "n": 88
+      },
+      {
+        "age_band": "55\u201364",
+        "pain_code": null,
+        "subtotal": 1,
+        "n": 119
+      },
+      {
+        "age_band": "65+",
+        "pain_code": null,
+        "subtotal": 1,
+        "n": 41
+      },
+      {
+        "age_band": "\u226444",
+        "pain_code": null,
+        "subtotal": 1,
+        "n": 55
+      },
+      {
+        "age_band": null,
+        "pain_code": null,
+        "subtotal": 3,
+        "n": 303
+      }
+    ],
+    "cube": [
+      {
+        "age_band": "45\u201354",
+        "pain_code": 1,
+        "subtotal": 0,
+        "n": 4
+      },
+      {
+        "age_band": "45\u201354",
+        "pain_code": 2,
+        "subtotal": 0,
+        "n": 16
+      },
+      {
+        "age_band": "45\u201354",
+        "pain_code": 3,
+        "subtotal": 0,
+        "n": 32
+      },
+      {
+        "age_band": "45\u201354",
+        "pain_code": 4,
+        "subtotal": 0,
+        "n": 36
+      },
+      {
+        "age_band": "55\u201364",
+        "pain_code": 1,
+        "subtotal": 0,
+        "n": 11
+      },
+      {
+        "age_band": "55\u201364",
+        "pain_code": 2,
+        "subtotal": 0,
+        "n": 17
+      },
+      {
+        "age_band": "55\u201364",
+        "pain_code": 3,
+        "subtotal": 0,
+        "n": 21
+      },
+      {
+        "age_band": "55\u201364",
+        "pain_code": 4,
+        "subtotal": 0,
+        "n": 70
+      },
+      {
+        "age_band": "65+",
+        "pain_code": 1,
+        "subtotal": 0,
+        "n": 4
+      },
+      {
+        "age_band": "65+",
+        "pain_code": 2,
+        "subtotal": 0,
+        "n": 4
+      },
+      {
+        "age_band": "65+",
+        "pain_code": 3,
+        "subtotal": 0,
+        "n": 14
+      },
+      {
+        "age_band": "65+",
+        "pain_code": 4,
+        "subtotal": 0,
+        "n": 19
+      },
+      {
+        "age_band": "\u226444",
+        "pain_code": 1,
+        "subtotal": 0,
+        "n": 4
+      },
+      {
+        "age_band": "\u226444",
+        "pain_code": 2,
+        "subtotal": 0,
+        "n": 13
+      },
+      {
+        "age_band": "\u226444",
+        "pain_code": 3,
+        "subtotal": 0,
+        "n": 19
+      },
+      {
+        "age_band": "\u226444",
+        "pain_code": 4,
+        "subtotal": 0,
+        "n": 19
+      },
+      {
+        "age_band": "45\u201354",
+        "pain_code": null,
+        "subtotal": 1,
+        "n": 88
+      },
+      {
+        "age_band": "55\u201364",
+        "pain_code": null,
+        "subtotal": 1,
+        "n": 119
+      },
+      {
+        "age_band": "65+",
+        "pain_code": null,
+        "subtotal": 1,
+        "n": 41
+      },
+      {
+        "age_band": "\u226444",
+        "pain_code": null,
+        "subtotal": 1,
+        "n": 55
+      },
+      {
+        "age_band": null,
+        "pain_code": 1,
+        "subtotal": 2,
+        "n": 23
+      },
+      {
+        "age_band": null,
+        "pain_code": 2,
+        "subtotal": 2,
+        "n": 50
+      },
+      {
+        "age_band": null,
+        "pain_code": 3,
+        "subtotal": 2,
+        "n": 86
+      },
+      {
+        "age_band": null,
+        "pain_code": 4,
+        "subtotal": 2,
+        "n": 144
+      },
+      {
+        "age_band": null,
+        "pain_code": null,
+        "subtotal": 3,
+        "n": 303
+      }
+    ],
+    "grouping_sets": [
+      {
+        "age_band": "45\u201354",
+        "pain_code": null,
+        "subtotal": 1,
+        "n": 88
+      },
+      {
+        "age_band": "55\u201364",
+        "pain_code": null,
+        "subtotal": 1,
+        "n": 119
+      },
+      {
+        "age_band": "65+",
+        "pain_code": null,
+        "subtotal": 1,
+        "n": 41
+      },
+      {
+        "age_band": "\u226444",
+        "pain_code": null,
+        "subtotal": 1,
+        "n": 55
+      },
+      {
+        "age_band": null,
+        "pain_code": 1,
+        "subtotal": 2,
+        "n": 23
+      },
+      {
+        "age_band": null,
+        "pain_code": 2,
+        "subtotal": 2,
+        "n": 50
+      },
+      {
+        "age_band": null,
+        "pain_code": 3,
+        "subtotal": 2,
+        "n": 86
+      },
+      {
+        "age_band": null,
+        "pain_code": 4,
+        "subtotal": 2,
+        "n": 144
+      },
+      {
+        "age_band": null,
+        "pain_code": null,
+        "subtotal": 3,
+        "n": 303
+      }
+    ],
+    "slice": [
+      {
+        "age_band": "45\u201354",
+        "n": 36
+      },
+      {
+        "age_band": "55\u201364",
+        "n": 70
+      },
+      {
+        "age_band": "65+",
+        "n": 19
+      },
+      {
+        "age_band": "\u226444",
+        "n": 19
+      }
+    ],
+    "dice": [
+      {
+        "age_band": "45\u201354",
+        "pain_code": 3,
+        "n": 32
+      },
+      {
+        "age_band": "45\u201354",
+        "pain_code": 4,
+        "n": 36
+      },
+      {
+        "age_band": "55\u201364",
+        "pain_code": 3,
+        "n": 21
+      },
+      {
+        "age_band": "55\u201364",
+        "pain_code": 4,
+        "n": 70
+      }
+    ],
+    "drill_down": [
+      {
+        "age_band": "55\u201364",
+        "age": 55,
+        "n": 8
+      },
+      {
+        "age_band": "55\u201364",
+        "age": 56,
+        "n": 11
+      },
+      {
+        "age_band": "55\u201364",
+        "age": 57,
+        "n": 17
+      },
+      {
+        "age_band": "55\u201364",
+        "age": 58,
+        "n": 19
+      },
+      {
+        "age_band": "55\u201364",
+        "age": 59,
+        "n": 14
+      },
+      {
+        "age_band": "55\u201364",
+        "age": 60,
+        "n": 12
+      },
+      {
+        "age_band": "55\u201364",
+        "age": 61,
+        "n": 8
+      },
+      {
+        "age_band": "55\u201364",
+        "age": 62,
+        "n": 11
+      },
+      {
+        "age_band": "55\u201364",
+        "age": 63,
+        "n": 9
+      },
+      {
+        "age_band": "55\u201364",
+        "age": 64,
+        "n": 10
+      }
+    ],
+    "pivot": [
+      {
+        "age_band": "45\u201354",
+        "1": 4,
+        "2": 16,
+        "3": 32,
+        "4": 36
+      },
+      {
+        "age_band": "55\u201364",
+        "1": 11,
+        "2": 17,
+        "3": 21,
+        "4": 70
+      },
+      {
+        "age_band": "65+",
+        "1": 4,
+        "2": 4,
+        "3": 14,
+        "4": 19
+      },
+      {
+        "age_band": "\u226444",
+        "1": 4,
+        "2": 13,
+        "3": 19,
+        "4": 19
+      }
+    ]
+  },
+  "fp_growth": {
+    "matched_itemsets": 87,
+    "support": 0.1,
+    "confidence": 0.6,
+    "apriori_seconds": 0.014130714000202715,
+    "spark_seconds": 2.086684873000195,
+    "rules": [
+      {
+        "antecedent": [
+          "Age 55\u201364",
+          "Chest pain code 4"
+        ],
+        "consequent": [
+          "Exercise angina 1"
+        ],
+        "confidence": 0.6285714285714286,
+        "lift": 1.9238095238095236,
+        "support": 0.14521452145214522
+      },
+      {
+        "antecedent": [
+          "Age 55\u201364",
+          "Chest pain code 4",
+          "Fasting glucose flag 0"
+        ],
+        "consequent": [
+          "Exercise angina 1"
+        ],
+        "confidence": 0.6229508196721312,
+        "lift": 1.9066070541480378,
+        "support": 0.1254125412541254
+      },
+      {
+        "antecedent": [
+          "Exercise angina 1",
+          "Age 55\u201364",
+          "Fasting glucose flag 0"
+        ],
+        "consequent": [
+          "Chest pain code 4"
+        ],
+        "confidence": 0.9047619047619048,
+        "lift": 1.9037698412698414,
+        "support": 0.1254125412541254
+      },
+      {
+        "antecedent": [
+          "Exercise angina 1",
+          "Age 55\u201364"
+        ],
+        "consequent": [
+          "Chest pain code 4"
+        ],
+        "confidence": 0.88,
+        "lift": 1.8516666666666668,
+        "support": 0.14521452145214522
+      },
+      {
+        "antecedent": [
+          "Exercise angina 1",
+          "Resting ECG code 2",
+          "Fasting glucose flag 0"
+        ],
+        "consequent": [
+          "Chest pain code 4"
+        ],
+        "confidence": 0.8571428571428571,
+        "lift": 1.8035714285714286,
+        "support": 0.1188118811881188
+      },
+      {
+        "antecedent": [
+          "Exercise angina 1",
+          "Resting ECG code 2"
+        ],
+        "consequent": [
+          "Chest pain code 4"
+        ],
+        "confidence": 0.8333333333333334,
+        "lift": 1.7534722222222223,
+        "support": 0.1485148514851485
+      },
+      {
+        "antecedent": [
+          "Exercise angina 1",
+          "Fasting glucose flag 0"
+        ],
+        "consequent": [
+          "Chest pain code 4"
+        ],
+        "confidence": 0.8192771084337349,
+        "lift": 1.7238955823293174,
+        "support": 0.22442244224422442
+      },
+      {
+        "antecedent": [
+          "Exercise angina 1"
+        ],
+        "consequent": [
+          "Chest pain code 4"
+        ],
+        "confidence": 0.8080808080808081,
+        "lift": 1.7003367003367005,
+        "support": 0.264026402640264
+      },
+      {
+        "antecedent": [
+          "Exercise angina 1",
+          "Resting ECG code 0"
+        ],
+        "consequent": [
+          "Chest pain code 4"
+        ],
+        "confidence": 0.7674418604651163,
+        "lift": 1.614825581395349,
+        "support": 0.10891089108910891
+      },
+      {
+        "antecedent": [
+          "Age \u226444",
+          "Exercise angina 0"
+        ],
+        "consequent": [
+          "Resting ECG code 0"
+        ],
+        "confidence": 0.7209302325581395,
+        "lift": 1.4466348375173264,
+        "support": 0.10231023102310231
+      },
+      {
+        "antecedent": [
+          "Age \u226444",
+          "Fasting glucose flag 0"
+        ],
+        "consequent": [
+          "Resting ECG code 0"
+        ],
+        "confidence": 0.6923076923076923,
+        "lift": 1.3892002037697402,
+        "support": 0.1188118811881188
+      },
+      {
+        "antecedent": [
+          "Chest pain code 2",
+          "Fasting glucose flag 0"
+        ],
+        "consequent": [
+          "Exercise angina 0"
+        ],
+        "confidence": 0.9333333333333333,
+        "lift": 1.3862745098039215,
+        "support": 0.13861386138613863
+      },
+      {
+        "antecedent": [
+          "Chest pain code 2"
+        ],
+        "consequent": [
+          "Exercise angina 0"
+        ],
+        "confidence": 0.92,
+        "lift": 1.366470588235294,
+        "support": 0.15181518151815182
+      },
+      {
+        "antecedent": [
+          "Age \u226444"
+        ],
+        "consequent": [
+          "Resting ECG code 0"
+        ],
+        "confidence": 0.6727272727272727,
+        "lift": 1.3499096929560506,
+        "support": 0.12211221122112212
+      },
+      {
+        "antecedent": [
+          "Chest pain code 3",
+          "Fasting glucose flag 0"
+        ],
+        "consequent": [
+          "Exercise angina 0"
+        ],
+        "confidence": 0.8840579710144928,
+        "lift": 1.31308610400682,
+        "support": 0.20132013201320131
+      },
+      {
+        "antecedent": [
+          "Age 55\u201364",
+          "Resting ECG code 2",
+          "Fasting glucose flag 0"
+        ],
+        "consequent": [
+          "Chest pain code 4"
+        ],
+        "confidence": 0.62,
+        "lift": 1.3045833333333334,
+        "support": 0.10231023102310231
+      },
+      {
+        "antecedent": [
+          "Chest pain code 3",
+          "Resting ECG code 0"
+        ],
+        "consequent": [
+          "Exercise angina 0"
+        ],
+        "confidence": 0.8775510204081632,
+        "lift": 1.3034213685474187,
+        "support": 0.1419141914191419
+      },
+      {
+        "antecedent": [
+          "Chest pain code 3",
+          "Resting ECG code 0",
+          "Fasting glucose flag 0"
+        ],
+        "consequent": [
+          "Exercise angina 0"
+        ],
+        "confidence": 0.875,
+        "lift": 1.2996323529411764,
+        "support": 0.11551155115511551
+      },
+      {
+        "antecedent": [
+          "Age 55\u201364",
+          "Fasting glucose flag 0"
+        ],
+        "consequent": [
+          "Chest pain code 4"
+        ],
+        "confidence": 0.6161616161616161,
+        "lift": 1.296506734006734,
+        "support": 0.20132013201320131
+      },
+      {
+        "antecedent": [
+          "Chest pain code 3"
+        ],
+        "consequent": [
+          "Exercise angina 0"
+        ],
+        "confidence": 0.872093023255814,
+        "lift": 1.2953146374829,
+        "support": 0.24752475247524752
+      },
+      {
+        "antecedent": [
+          "Chest pain code 3",
+          "Resting ECG code 2"
+        ],
+        "consequent": [
+          "Exercise angina 0"
+        ],
+        "confidence": 0.8611111111111112,
+        "lift": 1.279003267973856,
+        "support": 0.10231023102310231
+      },
+      {
+        "antecedent": [
+          "Age 55\u201364",
+          "Resting ECG code 2"
+        ],
+        "consequent": [
+          "Chest pain code 4"
+        ],
+        "confidence": 0.6031746031746031,
+        "lift": 1.2691798941798942,
+        "support": 0.1254125412541254
+      },
+      {
+        "antecedent": [
+          "Age \u226444",
+          "Resting ECG code 0"
+        ],
+        "consequent": [
+          "Exercise angina 0"
+        ],
+        "confidence": 0.8378378378378378,
+        "lift": 1.2444356120826707,
+        "support": 0.10231023102310231
+      },
+      {
+        "antecedent": [
+          "Chest pain code 2"
+        ],
+        "consequent": [
+          "Resting ECG code 0"
+        ],
+        "confidence": 0.62,
+        "lift": 1.2441059602649007,
+        "support": 0.10231023102310231
+      },
+      {
+        "antecedent": [
+          "Age \u226444",
+          "Fasting glucose flag 0"
+        ],
+        "consequent": [
+          "Exercise angina 0"
+        ],
+        "confidence": 0.8076923076923077,
+        "lift": 1.1996606334841629,
+        "support": 0.13861386138613863
+      },
+      {
+        "antecedent": [
+          "Age \u226444"
+        ],
+        "consequent": [
+          "Exercise angina 0"
+        ],
+        "confidence": 0.7818181818181819,
+        "lift": 1.161229946524064,
+        "support": 0.1419141914191419
+      },
+      {
+        "antecedent": [
+          "Age 45\u201354",
+          "Resting ECG code 0"
+        ],
+        "consequent": [
+          "Exercise angina 0"
+        ],
+        "confidence": 0.7777777777777778,
+        "lift": 1.1552287581699345,
+        "support": 0.11551155115511551
+      },
+      {
+        "antecedent": [
+          "Age \u226444",
+          "Exercise angina 0"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.9767441860465116,
+        "lift": 1.1471065440778798,
+        "support": 0.13861386138613863
+      },
+      {
+        "antecedent": [
+          "Age \u226444",
+          "Resting ECG code 0"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.972972972972973,
+        "lift": 1.1426775612822124,
+        "support": 0.1188118811881188
+      },
+      {
+        "antecedent": [
+          "Age \u226444"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.9454545454545454,
+        "lift": 1.1103594080338266,
+        "support": 0.1716171617161716
+      },
+      {
+        "antecedent": [
+          "Chest pain code 4",
+          "Resting ECG code 2",
+          "Exercise angina 0"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.9411764705882353,
+        "lift": 1.1053351573187415,
+        "support": 0.10561056105610561
+      },
+      {
+        "antecedent": [
+          "Chest pain code 2",
+          "Exercise angina 0"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.9130434782608695,
+        "lift": 1.0722952477249748,
+        "support": 0.13861386138613863
+      },
+      {
+        "antecedent": [
+          "Exercise angina 1",
+          "Resting ECG code 0"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.9069767441860465,
+        "lift": 1.0651703623580313,
+        "support": 0.12871287128712872
+      },
+      {
+        "antecedent": [
+          "Chest pain code 4",
+          "Exercise angina 0"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.90625,
+        "lift": 1.0643168604651163,
+        "support": 0.19141914191419143
+      },
+      {
+        "antecedent": [
+          "Resting ECG code 0"
+        ],
+        "consequent": [
+          "Exercise angina 0"
+        ],
+        "confidence": 0.7152317880794702,
+        "lift": 1.0623295675886248,
+        "support": 0.3564356435643564
+      },
+      {
+        "antecedent": [
+          "Chest pain code 2"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.9,
+        "lift": 1.0569767441860465,
+        "support": 0.1485148514851485
+      },
+      {
+        "antecedent": [
+          "Age 45\u201354"
+        ],
+        "consequent": [
+          "Exercise angina 0"
+        ],
+        "confidence": 0.7045454545454546,
+        "lift": 1.0464572192513368,
+        "support": 0.20462046204620463
+      },
+      {
+        "antecedent": [
+          "Resting ECG code 0",
+          "Fasting glucose flag 0"
+        ],
+        "consequent": [
+          "Exercise angina 0"
+        ],
+        "confidence": 0.7045454545454546,
+        "lift": 1.0464572192513368,
+        "support": 0.3069306930693069
+      },
+      {
+        "antecedent": [
+          "Age 45\u201354",
+          "Chest pain code 4"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.8888888888888888,
+        "lift": 1.0439276485788114,
+        "support": 0.10561056105610561
+      },
+      {
+        "antecedent": [
+          "Age 45\u201354",
+          "Fasting glucose flag 0"
+        ],
+        "consequent": [
+          "Exercise angina 0"
+        ],
+        "confidence": 0.7027027027027027,
+        "lift": 1.0437201907790143,
+        "support": 0.1716171617161716
+      },
+      {
+        "antecedent": [
+          "Chest pain code 4",
+          "Resting ECG code 0"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.8870967741935484,
+        "lift": 1.0418229557389347,
+        "support": 0.18151815181518152
+      },
+      {
+        "antecedent": [
+          "Chest pain code 4"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.875,
+        "lift": 1.0276162790697674,
+        "support": 0.4158415841584158
+      },
+      {
+        "antecedent": [
+          "Resting ECG code 0"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.8741721854304636,
+        "lift": 1.0266440782381026,
+        "support": 0.43564356435643564
+      },
+      {
+        "antecedent": [
+          "Age 55\u201364",
+          "Chest pain code 4"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.8714285714285714,
+        "lift": 1.023421926910299,
+        "support": 0.20132013201320131
+      },
+      {
+        "antecedent": [
+          "Age 55\u201364",
+          "Resting ECG code 0"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.8679245283018868,
+        "lift": 1.0193067134708207,
+        "support": 0.15181518151815182
+      },
+      {
+        "antecedent": [
+          "Exercise angina 1",
+          "Age 55\u201364",
+          "Chest pain code 4"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.8636363636363636,
+        "lift": 1.0142706131078225,
+        "support": 0.1254125412541254
+      },
+      {
+        "antecedent": [
+          "Resting ECG code 0",
+          "Exercise angina 0"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.8611111111111112,
+        "lift": 1.0113049095607236,
+        "support": 0.3069306930693069
+      },
+      {
+        "antecedent": [
+          "Chest pain code 4",
+          "Resting ECG code 2"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.8607594936708861,
+        "lift": 1.0108919634972036,
+        "support": 0.22442244224422442
+      },
+      {
+        "antecedent": [
+          "Age 45\u201354",
+          "Resting ECG code 2"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.8604651162790697,
+        "lift": 1.0105462412114656,
+        "support": 0.12211221122112212
+      },
+      {
+        "antecedent": [
+          "Exercise angina 0"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.8578431372549019,
+        "lift": 1.0074669402644778,
+        "support": 0.5775577557755776
+      },
+      {
+        "antecedent": [
+          "Fasting glucose flag 0"
+        ],
+        "consequent": [
+          "Exercise angina 0"
+        ],
+        "confidence": 0.6782945736434108,
+        "lift": 1.0074669402644778,
+        "support": 0.5775577557755776
+      },
+      {
+        "antecedent": [
+          "Resting ECG code 2",
+          "Exercise angina 0"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.851063829787234,
+        "lift": 0.9995051954477981,
+        "support": 0.264026402640264
+      },
+      {
+        "antecedent": [
+          "Exercise angina 1",
+          "Chest pain code 4"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.85,
+        "lift": 0.9982558139534884,
+        "support": 0.22442244224422442
+      },
+      {
+        "antecedent": [
+          "Age 45\u201354"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.8409090909090909,
+        "lift": 0.9875792811839325,
+        "support": 0.24422442244224424
+      },
+      {
+        "antecedent": [
+          "Exercise angina 1",
+          "Age 55\u201364"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.84,
+        "lift": 0.9865116279069768,
+        "support": 0.13861386138613863
+      },
+      {
+        "antecedent": [
+          "Age 45\u201354",
+          "Exercise angina 0"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.8387096774193549,
+        "lift": 0.9849962490622657,
+        "support": 0.1716171617161716
+      },
+      {
+        "antecedent": [
+          "Exercise angina 1"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.8383838383838383,
+        "lift": 0.9846135776368334,
+        "support": 0.2739273927392739
+      },
+      {
+        "antecedent": [
+          "Age 55\u201364"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.8319327731092437,
+        "lift": 0.9770373265585305,
+        "support": 0.32673267326732675
+      },
+      {
+        "antecedent": [
+          "Resting ECG code 2",
+          "Fasting glucose flag 0"
+        ],
+        "consequent": [
+          "Exercise angina 0"
+        ],
+        "confidence": 0.6557377049180327,
+        "lift": 0.9739633558341368,
+        "support": 0.264026402640264
+      },
+      {
+        "antecedent": [
+          "Age 55\u201364",
+          "Exercise angina 0"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.8260869565217391,
+        "lift": 0.9701718907987866,
+        "support": 0.18811881188118812
+      },
+      {
+        "antecedent": [
+          "Resting ECG code 2"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.8243243243243243,
+        "lift": 0.9681018227529856,
+        "support": 0.40264026402640263
+      },
+      {
+        "antecedent": [
+          "Age 45\u201354",
+          "Resting ECG code 0"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.8222222222222222,
+        "lift": 0.9656330749354005,
+        "support": 0.12211221122112212
+      },
+      {
+        "antecedent": [
+          "Chest pain code 3",
+          "Resting ECG code 0"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.8163265306122449,
+        "lift": 0.9587090650213574,
+        "support": 0.132013201320132
+      },
+      {
+        "antecedent": [
+          "Age 55\u201364",
+          "Chest pain code 4",
+          "Resting ECG code 2"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.8157894736842105,
+        "lift": 0.958078335373317,
+        "support": 0.10231023102310231
+      },
+      {
+        "antecedent": [
+          "Age 55\u201364",
+          "Resting ECG code 2",
+          "Exercise angina 0"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.8157894736842105,
+        "lift": 0.958078335373317,
+        "support": 0.10231023102310231
+      },
+      {
+        "antecedent": [
+          "Chest pain code 3",
+          "Resting ECG code 0",
+          "Exercise angina 0"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.813953488372093,
+        "lift": 0.9559221200649,
+        "support": 0.11551155115511551
+      },
+      {
+        "antecedent": [
+          "Chest pain code 3",
+          "Exercise angina 0"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.8133333333333334,
+        "lift": 0.9551937984496125,
+        "support": 0.20132013201320131
+      },
+      {
+        "antecedent": [
+          "Age 65+"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.8048780487804879,
+        "lift": 0.9452637549631311,
+        "support": 0.10891089108910891
+      },
+      {
+        "antecedent": [
+          "Resting ECG code 2"
+        ],
+        "consequent": [
+          "Exercise angina 0"
+        ],
+        "confidence": 0.6351351351351351,
+        "lift": 0.9433624801271859,
+        "support": 0.3102310231023102
+      },
+      {
+        "antecedent": [
+          "Chest pain code 3"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.8023255813953488,
+        "lift": 0.9422660897782585,
+        "support": 0.22772277227722773
+      },
+      {
+        "antecedent": [
+          "Exercise angina 1",
+          "Chest pain code 4",
+          "Resting ECG code 2"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.8,
+        "lift": 0.9395348837209303,
+        "support": 0.1188118811881188
+      },
+      {
+        "antecedent": [
+          "Age 55\u201364",
+          "Resting ECG code 2"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.7936507936507936,
+        "lift": 0.932078257659653,
+        "support": 0.16501650165016502
+      },
+      {
+        "antecedent": [
+          "Age 55\u201364",
+          "Resting ECG code 2",
+          "Fasting glucose flag 0"
+        ],
+        "consequent": [
+          "Exercise angina 0"
+        ],
+        "confidence": 0.62,
+        "lift": 0.9208823529411764,
+        "support": 0.10231023102310231
+      },
+      {
+        "antecedent": [
+          "Exercise angina 1",
+          "Resting ECG code 2"
+        ],
+        "consequent": [
+          "Fasting glucose flag 0"
+        ],
+        "confidence": 0.7777777777777778,
+        "lift": 0.91343669250646,
+        "support": 0.13861386138613863
+      },
+      {
+        "antecedent": [
+          "Age 55\u201364",
+          "Resting ECG code 2"
+        ],
+        "consequent": [
+          "Exercise angina 0"
+        ],
+        "confidence": 0.6031746031746031,
+        "lift": 0.895891690009337,
+        "support": 0.1254125412541254
+      }
+    ]
+  },
+  "sha256": "b17cd273da9ce1caa4710fce80227ea454d4dbf9fcbc8e6a9121672751563adc"
+}

@@ -1,0 +1,66 @@
+{
+  "source": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "groups": {
+    "Skin": {
+      "terms": [
+        "FMA7163"
+      ],
+      "parts": 1,
+      "triangles": 4500
+    },
+    "Skeleton": {
+      "terms": [
+        "FMA23881"
+      ],
+      "parts": 138,
+      "triangles": 19291
+    },
+    "Heart": {
+      "terms": [
+        "FMA7088"
+      ],
+      "parts": 83,
+      "triangles": 3718
+    },
+    "Brain": {
+      "terms": [
+        "FMA50801"
+      ],
+      "parts": 59,
+      "triangles": 9172
+    },
+    "Lungs": {
+      "terms": [
+        "FMA7309",
+        "FMA7310"
+      ],
+      "parts": 280,
+      "triangles": 4500
+    },
+    "Liver": {
+      "terms": [
+        "FMA7197"
+      ],
+      "parts": 60,
+      "triangles": 6279
+    },
+    "Kidney": {
+      "terms": [
+        "FMA7204",
+        "FMA7205"
+      ],
+      "parts": 2,
+      "triangles": 2100
+    },
+    "Diabetes": {
+      "terms": [
+        "FMA7198"
+      ],
+      "parts": 4,
+      "triangles": 2000
+    }
+  },
+  "archive_sha256": "1fba9424c85fafa28ccebf939fd4a6b36cce216f51ae5936f790b0419cccee11",
+  "mapping_sha256": "3f5f6df1028eb122b30de77c711597b6bb8e5541658e5985859fd228adbf88ea"
+}

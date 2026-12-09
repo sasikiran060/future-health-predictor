@@ -1,0 +1,21 @@
+name: future-health-preview
+services:
+  streamlit:
+    build: .
+    ports:
+      - "127.0.0.1:18501:8501"
+    environment:
+      HOME: /tmp
+      STREAMLIT_BROWSER_GATHER_USAGE_STATS: "false"
+    read_only: true
+    mem_limit: 650m
+    cpus: 1.0
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; assert urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=3).read() == b'ok'"]
+      interval: 5s
+      timeout: 4s
+      retries: 8
