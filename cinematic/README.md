@@ -32,9 +32,7 @@ The build copies the baseline’s aggregate evidence, plots, notebooks, and repo
 
 ## Assets and limitations
 
-BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. The reused asset is the existing normalized, simplified and Meshopt-compressed BodyParts3D 4.0 GLB. Its [manifest](../anatomy_frontend/public/models/manifest.json) records source terms, triangle counts and source hashes. [Official license](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html).
-
-The atlas is one adult anatomy reconstruction. Some grouped surfaces are coarse, transparent layers can reveal overlaps, and the six focus areas provide gross morphology. The outflow paths, arterial cutaway, blood cells and mesh displacement are procedural educational illustrations. They are unsuitable for anatomical measurement, computational fluid dynamics or patient-specific prediction. Z-Anatomy and the Human Reference Atlas were considered. Their alternative geometry would require registration and resolution of per-asset licensing or model coverage. Reusing the licensed registered asset kept the organs in context and the model download near 0.53 MiB. No texture assets or generated images were added to the geometry.
+The scene starts with a 350 kB compressed overview. Six organ plates load on demand. The [anatomical asset guide](ANATOMY.md) documents derivation, mesh cleanup, selected anatomical structures, licensing, and the schematic lung envelopes. Separate materials show the coronary arteries, aorta and bronchial tree. The full-frame renderer shares anatomy coordinates with the vessel transition. ECG and nonuniform heart deformation share one illustrative phase, and the vessel offers interior and cutaway views.
 
 ## Deployment options
 

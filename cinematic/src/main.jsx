@@ -42,11 +42,25 @@ function Fallback() {
   </div>;
 }
 
-function Range({name, value, unit, min, max, setValue}) {
-  return <label className="range">
-    <span>{name}</span><output>{value} <small>{unit}</small></output>
-    <input aria-label={name} type="range" {...{min, max, value}} onChange={e => setValue(Number(e.target.value))}/>
-  </label>;
+function Range({name, value, unit, min, max, setValue, focus}) {
+  const [draft, setDraft] = useState(null);
+  return <div className="range">
+    <span>{name}</span>
+    <div className="measurement-value">
+      <input type="number" aria-label={`Edit ${name.toLowerCase()} value`} min={min} max={max}
+        value={draft ?? value} onFocus={() => {
+          setDraft(String(value));
+          focus?.();
+        }} onChange={event => {
+          setDraft(event.target.value);
+          if (event.target.validity.valid && event.target.value !== '') setValue(Number(event.target.value));
+        }} onBlur={() => setDraft(null)} onKeyDown={event => {
+          if (event.key === 'Enter') event.currentTarget.blur();
+        }}/>
+      <small>{unit}</small>
+    </div>
+    <input aria-label={name} onFocus={focus} type="range" {...{min, max, value}} onChange={e => setValue(Number(e.target.value))}/>
+  </div>;
 }
 
 function App() {
@@ -63,16 +77,22 @@ function App() {
   const [pressure, setPressure] = useState(118);
   const [cholesterol, setCholesterol] = useState(185);
   const [respiration, setRespiration] = useState(14);
+  const [chambers, setChambers] = useState(false);
+  const [cutaway, setCutaway] = useState(false);
+  const [measurement, setMeasurement] = useState(null);
+  const [chestPain, setChestPain] = useState('Asymptomatic');
   const [paused, setPaused] = useState(false);
   const [hover, setHover] = useState(null);
   const [nearLab, setNearLab] = useState(false);
   const pointer = useRef({x: 0, y: 0});
   const active = {atlas, heart: 'Heart', lungs: 'Lungs', organs: system}[chapter];
   const label = {
-    name: labels[active]?.trim() || organs[active]?.name,
-    outflow: labels.outflow?.trim() || 'Schematic aortic outflow',
+    name: labels[active] ?? organs[active]?.name,
+    outflow: labels.outflow ?? 'Schematic aortic outflow',
     pressure,
   };
+  const rename = (key, value) => setLabels(previous => ({...previous, [key]: value}));
+  useEffect(() => setMeasurement(null), [chapter]);
   const move = action => setCommand({action});
   useEffect(() => {
     let frame = 0;
@@ -146,13 +166,13 @@ function App() {
           <div className="viewbox" tabIndex={webgl ? 0 : undefined} onKeyDown={keyboard}
             aria-label="3D view. Arrow keys rotate. Plus and minus zoom.">
             {webgl && chapter !== 'lab' ? <RenderBoundary><Suspense fallback={null}>
-              <Stage {...{chapter, active, layers, bpm, respiration, label, coarse, reduced, paused, command, pointer}}
+              <Stage {...{chapter, active, layers, bpm, respiration, label, coarse, reduced, paused, command, pointer, cutaway, chambers, chestPain, measurement, setMeasurement, rename}}
                 onHover={setHover} onSelect={choose} onLost={() => setWebgl(false)}/>
             </Suspense></RenderBoundary> : <Fallback/>}
             {hover && chapter === 'atlas' && <span className="hover-name" role="status">{hover}</span>}
           </div>
           <div className="coordinates" aria-hidden="true">
-            <span>{chapter === 'vessel' ? 'ARTERIAL CUTAWAY' : 'BODY PARTS 3D'}</span>
+            <span>{chapter === 'vessel' ? (cutaway ? 'ARTERIAL CUTAWAY' : 'ARTERIAL LUMEN') : 'BODY PARTS 3D'}</span>
             <span>{chapter === 'vessel' ? 'FLOW TOWARD VIEWER' : active ? label.name.toUpperCase() : 'ANTERIOR STUDY'}</span>
           </div>
         </div>
@@ -189,17 +209,20 @@ function App() {
           <div className="copy">
             <p className="eyebrow">CARDIOVASCULAR SYSTEM</p>
             <h2 id="heart-title">The rhythm<br/>of circulation</h2>
-            <p>Follow the heart’s contraction and a schematic outflow path.</p>
+            <p>Follow the heart’s contraction and trace the coronary arteries.</p>
+            <div className="segments"><button aria-pressed={chambers} onClick={() => setChambers(!chambers)}>
+              {chambers ? 'Show reconstructed surface' : 'Inspect source chamber walls'}
+            </button></div>
             {labelEditor('Heart')}
             {labelEditor('outflow', 'Outflow label', 'Schematic aortic outflow')}
-            <Range name="Heart rate" value={bpm} unit="bpm" min={40} max={200} setValue={setBpm}/>
-            <Range name="Resting systolic pressure" value={pressure} unit="mmHg" min={80} max={200} setValue={setPressure}/>
+            <Range name="Heart rate" focus={() => setMeasurement('heart')} value={bpm} unit="bpm" min={40} max={200} setValue={setBpm}/>
+            <Range name="Resting systolic pressure" focus={() => setMeasurement('pressure')} value={pressure} unit="mmHg" min={80} max={200} setValue={setPressure}/>
             <details><summary>Additional educational inputs</summary>
               <Range name="Cholesterol" value={cholesterol} unit="mg/dL" min={100} max={400} setValue={setCholesterol}/>
               <label className="field">Chest pain category
-                <select defaultValue="Asymptomatic">{['Asymptomatic','Typical angina','Atypical angina','Non-anginal'].map(x => <option key={x}>{x}</option>)}</select>
+                <select value={chestPain} onChange={event => setChestPain(event.target.value)}>{['Asymptomatic','Typical angina','Atypical angina','Non-anginal'].map(x => <option key={x}>{x}</option>)}</select>
               </label>
-              <p className="note">These worksheet inputs describe a fictional scenario.</p>
+              <p className="note">Symptomatic choices mark the same schematic anterior chest region. The marker does not distinguish chest pain causes.</p>
             </details>
             <span className="note" data-cycle={secondsPerCycle(bpm)}>{secondsPerCycle(bpm).toFixed(2)} seconds per beat · educational illustration</span>
             <a className="text-link" href="#vessel">Enter the bloodstream</a>
@@ -209,7 +232,10 @@ function App() {
           <div className="copy">
             <p className="eyebrow">MICROSCOPIC VIEW</p>
             <h2 id="vessel-title">Inside<br/>an artery</h2>
-            <p>Follow red blood cells down the cutaway. The pulse travels along the vessel wall in the direction of flow.</p>
+            <p>Travel along the vessel lumen with the illustrated red blood cells. Switch views to inspect the vessel wall.</p>
+            <div className="segments"><button aria-pressed={cutaway} onClick={() => setCutaway(!cutaway)}>
+              {cutaway ? 'Enter vessel interior' : 'Show external cutaway'}
+            </button></div>
             <Range name="Illustrative pressure" value={pressure} unit="mmHg" min={80} max={200} setValue={setPressure}/>
             <p className="note">Schematic particle motion. This illustration does not model fluid dynamics or patient outcomes.</p>
             <a className="text-link" href="#lungs">Continue to respiration</a>
@@ -221,7 +247,7 @@ function App() {
             <h2 id="lungs-title">The spaces<br/>we fill</h2>
             <p>{organs.Lungs.detail}</p>
             {labelEditor('Lungs')}
-            <Range name="Respiratory rate" value={respiration} unit="breaths/min" min={6} max={35} setValue={setRespiration}/>
+            <Range name="Respiratory rate" focus={() => setMeasurement('lungs')} value={respiration} unit="breaths/min" min={6} max={35} setValue={setRespiration}/>
             <p className="note" data-breath-cycle={secondsPerCycle(respiration)}>{secondsPerCycle(respiration).toFixed(2)} seconds per breath · educational illustration</p>
           </div>
         </section>

@@ -19,7 +19,7 @@ def measure(browser):
     page.screenshot(path=OUTPUT / "desktop-intro.png")
     expect(page.locator("footer")).to_contain_text("CC Attribution 4.0 International")
     chapter(page, "Bloodstream", "vessel")
-    page.wait_for_function("Number(document.querySelector('.stage').dataset.triangles) > 30000")
+    page.wait_for_function("Number(document.querySelector('.stage').dataset.triangles) > 20000")
     page.wait_for_timeout(1500)
     tab = page.context.new_cdp_session(page)
     tab.send("Performance.enable")

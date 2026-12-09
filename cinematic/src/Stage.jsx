@@ -1,16 +1,28 @@
-import React, {useEffect, useMemo, useRef, useState} from 'react';
+import React, {Suspense, useEffect, useMemo, useRef, useState} from 'react';
 import {Canvas, useFrame, useLoader, useThree} from '@react-three/fiber';
-import {Box3, CatmullRomCurve3, Color, Object3D, SphereGeometry, Vector3} from 'three';
+import {Box3, CatmullRomCurve3, Color, Object3D, SphereGeometry, Vector3, DoubleSide} from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {movement, organs, pulse} from './science.mjs';
 
 const origin = new Vector3();
-const outflowLocation = new Vector3(.025, .09, .018);
-const modelUrl = import.meta.env.BASE_URL + 'models/anatomy.glb';
+const modelUrl = import.meta.env.BASE_URL + 'models/plates/';
+const structure = {Chambers: 'Heart', Coronary: 'Heart', Aorta: 'Heart', Bronchi: 'Lungs'};
+const vesselScale = .075;
+const materials = {Coronary: '#d47757', Aorta: '#aa554d', Bronchi: '#c69d85'};
 
-function Camera({focus, coarse, reduced, chapter, command, metrics, pointer}) {
+function Detail({active, onDetail}) {
+  const {scene} = useLoader(GLTFLoader, modelUrl + active.toLowerCase() + '.glb',
+    loader => loader.setMeshoptDecoder(MeshoptDecoder));
+  useEffect(() => {
+    onDetail({active, scene});
+    return () => onDetail(null);
+  }, [active, scene, onDetail]);
+  return null;
+}
+
+function Camera({focus, coarse, reduced, chapter, command, metrics, pointer, cutaway, measurement, vesselCenter}) {
   const {camera, gl} = useThree();
   const controls = useRef(null);
   const transition = useRef(null);
@@ -30,12 +42,14 @@ function Camera({focus, coarse, reduced, chapter, command, metrics, pointer}) {
     return () => orbit.dispose();
   }, [camera, gl, reduced]);
   useEffect(() => {
-    const center = focus?.center ?? origin;
-    const distance = chapter === 'vessel' ? (coarse ? 5.8 : 5.2) : focus ? Math.max(.31, focus.size * 2.1) : coarse ? 3.12 : 2.8;
-    transition.current = {center, position: center.clone().add(new Vector3(
-      chapter === 'vessel' ? 2.6 : distance * .16, distance * .07, distance,
-    )), distance};
-  }, [focus, coarse, chapter, reduced]);
+    const center = (chapter === 'vessel' ? vesselCenter : focus?.center ?? origin).clone();
+    if (measurement === 'pressure' && chapter === 'heart') center.lerp(vesselCenter, .72);
+    const lumen = chapter === 'vessel' && !cutaway;
+    const distance = chapter === 'vessel' ? vesselScale * (cutaway ? 5.8 : 1.65)
+      : focus ? Math.max(.26, focus.size * 1.95) : coarse ? 3.12 : 2.8;
+    transition.current = {center: center.clone().add(new Vector3(0, 0, lumen ? -vesselScale : 0)),
+      position: center.add(new Vector3(lumen ? 0 : distance * .16, lumen ? 0 : distance * .07, distance))};
+  }, [focus, coarse, chapter, cutaway, measurement, reduced, vesselCenter]);
   useEffect(() => {
     const orbit = controls.current;
     if (!command || !orbit) return;
@@ -65,21 +79,29 @@ function Camera({focus, coarse, reduced, chapter, command, metrics, pointer}) {
       camera.position.lerp(target, weight);
       if (chapter !== 'intro' && camera.position.distanceTo(target) < .001) transition.current = null;
     }
+    camera.filmOffset = coarse ? 0 : chapter === 'vessel' && !cutaway ? 0 : -6.5;
+    camera.updateProjectionMatrix();
+    if (coarse) {
+      camera.projectionMatrix.elements[9] = -.43;
+      camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+    }
     orbit.update();
     metrics.current.camera = camera.position.toArray().map(n => n.toFixed(3)).join(',');
   });
   return null;
 }
 
-function Human({active, layers, animate, bpm, respiration, chapter, onSelect, onReady, onHover, label, anchor, outflowAnchor, metrics}) {
-  const {scene} = useLoader(GLTFLoader, modelUrl, loader => loader.setMeshoptDecoder(MeshoptDecoder));
+function Human({active, layers, animate, bpm, respiration, chapter, onSelect, onReady, onHover, label, anchor, outflowAnchor, metrics, detailScene, ecg, chambers, chestPain}) {
+  const {scene} = useLoader(GLTFLoader, modelUrl + 'atlas.glb', loader => loader.setMeshoptDecoder(MeshoptDecoder));
   const meshes = useRef({});
+  const body = useRef(null);
   const phase = useRef({heart: 0, lungs: 0});
   const point = useMemo(() => new Vector3(), []);
-  const data = useMemo(() => {
-    scene.updateMatrixWorld(true);
+  const amplitude = useRef({value: 0});
+  const makeNodes = source => {
+    source.updateMatrixWorld(true);
     const nodes = [];
-    scene.traverse(object => {
+    source.traverse(object => {
       if (!object.isMesh) return;
       const geometry = object.geometry.clone().applyMatrix4(object.matrixWorld);
       const bounds = new Box3().setFromBufferAttribute(geometry.attributes.position);
@@ -87,23 +109,48 @@ function Human({active, layers, animate, bpm, respiration, chapter, onSelect, on
                   size: bounds.getSize(new Vector3()).length()});
     });
     return nodes;
-  }, [scene]);
+  };
+  const overview = useMemo(() => makeNodes(scene), [scene]);
+  const detail = useMemo(() => detailScene ? makeNodes(detailScene) : [], [detailScene]);
+  const data = detail.length && chapter !== 'atlas' ? detail : overview;
   useEffect(() => {
-    onReady(Object.fromEntries(data.map(node => [node.key, node])));
-    return () => data.forEach(node => node.geometry.dispose());
-  }, [data, onReady]);
+    onReady(Object.fromEntries(overview.map(node => [node.key, node])));
+    return () => overview.forEach(node => node.geometry.dispose());
+  }, [overview, onReady]);
+  useEffect(() => () => detail.forEach(node => node.geometry.dispose()), [detail]);
+  const deform = useMemo(() => {
+    const center = overview.find(node => node.key === 'Heart').center;
+    return shader => {
+      shader.uniforms.beat = amplitude.current;
+      shader.uniforms.heartCenter = {value: center};
+      shader.vertexShader = 'uniform float beat; uniform vec3 heartCenter;\n' + shader.vertexShader;
+      shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `
+        #include <begin_vertex>
+        vec3 delta = transformed - heartCenter;
+        float apex = clamp(.48 - delta.y * 9., .12, 1.);
+        transformed.xz -= delta.xz * beat * apex * .11;
+        transformed.y += beat * apex * .007;
+        transformed.z += delta.x * beat * apex * .065;
+      `);
+    };
+  }, [overview]);
   useFrame(({camera}, delta) => {
     phase.current.heart = movement(phase.current.heart, delta, animate, bpm);
     phase.current.lungs = movement(phase.current.lungs, delta, animate, respiration);
     metrics.current.heartPhase = phase.current.heart;
-    for (const {key, center} of data) {
-      const mesh = meshes.current[key];
-      if (!mesh || (key !== 'Heart' && key !== 'Lungs')) continue;
-      const scale = !animate ? 1 : key === 'Heart'
-        ? 1 - .075 * pulse(phase.current.heart)
-        : 1 + .075 * (1 - Math.cos(phase.current.lungs * Math.PI * 2)) / 2;
-      mesh.scale.setScalar(scale);
-      mesh.position.copy(center).multiplyScalar(1 - scale);
+    const aorta = overview.find(node => node.key === 'Aorta');
+    body.current.visible = chapter !== 'vessel' || camera.position.distanceTo(aorta.center) > .48;
+    amplitude.current.value = animate ? pulse(phase.current.heart) : 0;
+    if (chapter === 'heart' && ecg.current) drawECG(ecg.current, phase.current.heart);
+    const lung = data.find(node => node.key === 'Lungs');
+    if (lung) {
+      const swell = animate ? (1 - Math.cos(phase.current.lungs * Math.PI * 2)) / 2 : 0;
+      for (const key of ['Lungs', 'Bronchi']) {
+        const mesh = meshes.current[key];
+        if (!mesh) continue;
+        mesh.scale.set(1 + .045 * swell, 1 + .073 * swell, 1 + .062 * swell);
+        mesh.position.copy(lung.center).sub(point.copy(lung.center).multiply(mesh.scale));
+      }
     }
     const node = data.find(item => item.key === active);
     if (!node || chapter === 'vessel') return;
@@ -111,54 +158,60 @@ function Human({active, layers, animate, bpm, respiration, chapter, onSelect, on
     for (const [element, outflow] of annotations) {
       if (!element) continue;
       point.copy(node.center);
-      if (outflow) point.add(outflowLocation);
+      if (outflow) point.copy(aorta.center);
       point.project(camera);
       const visible = Math.abs(point.x) < .93 && Math.abs(point.y) < .88 && point.z < 1;
-      element.style.visibility = visible ? 'visible' : 'hidden';
+      element.style.visibility = visible || element.dataset.editing === 'true' ? 'visible' : 'hidden';
       element.style.left = `${(point.x + 1) * 50}%`;
       element.style.top = `${(1 - point.y) * 50}%`;
     }
   });
-  return <group visible={chapter !== 'vessel'}>
+  return <group ref={body}>
     {data.map(({key, geometry}) => {
-      const organ = organs[key];
-      const visible = organ ? layers.organs || active === key : layers[key];
-      if (!visible) return null;
-      const opacity = organ ? active && active !== key ? .08 : 1 : key === 'Skin' ? (active ? .025 : .12) : active ? .08 : .55;
+      const parent = structure[key] || key;
+      const organ = organs[parent];
+      const focused = active && chapter !== 'atlas';
+      const visible = focused ? parent === active : organ ? layers.organs || active === parent : layers[key];
+      const modeVisible = key !== 'Chambers' || (chapter === 'heart' && chambers);
+      if (!visible || !modeVisible || (key === 'Heart' && detail.length && chambers && chapter === 'heart')) return null;
+      const opacity = key === 'Lungs' && active === 'Lungs' ? .32 : organ ? 1
+        : key === 'Skin' ? .16 : .34;
       return <mesh key={key} geometry={geometry} ref={value => { meshes.current[key] = value; }}
         renderOrder={key === 'Skin' ? 3 : organ ? 1 : 2}
         onPointerOver={organ ? event => { event.stopPropagation(); onHover(organ.name); } : undefined}
         onPointerOut={organ ? () => onHover(null) : undefined}
-        onClick={organ ? event => { event.stopPropagation(); if (event.delta < 5) onSelect(key); } : undefined}>
-        <meshStandardMaterial color={organ?.color ?? (key === 'Skin' ? '#b88c81' : '#e0c3a9')}
-          roughness={organ ? .38 : .66} metalness={.03} opacity={opacity} transparent={opacity < 1}
-          depthWrite={opacity === 1} emissive={active === key ? '#571a1a' : '#000000'} emissiveIntensity={.33}/>
+        onClick={organ ? event => { event.stopPropagation(); if (event.delta < 5) onSelect(parent); } : undefined}>
+        <meshStandardMaterial color={materials[key] ?? organ?.color ?? (key === 'Skin' ? '#b88c81' : '#e0c3a9')}
+          roughness={organ ? .46 : .7} opacity={opacity} transparent={opacity < 1} depthWrite={opacity === 1}
+          emissive={active === parent ? '#37100e' : '#000000'} emissiveIntensity={.25}
+          onBeforeCompile={parent === 'Heart' && key !== 'Aorta' ? deform : undefined}/>
       </mesh>;
     })}
-    {chapter === 'heart' && data.some(item => item.key === 'Heart') &&
-      <GreatVessels center={data.find(item => item.key === 'Heart').center}
-        animate={animate} rate={bpm} pressure={label.pressure}/>}
+    {chapter === 'heart' && chestPain !== 'Asymptomatic' && overview.find(node => node.key === 'Heart') &&
+      <mesh position={overview.find(node => node.key === 'Heart').center.clone().add(new Vector3(0, .012, .115))}>
+        <ringGeometry args={[.045, .052, 52]}/>
+        <meshBasicMaterial color="#ffd1b0" opacity={.65} transparent depthTest={false} side={DoubleSide}/>
+      </mesh>}
   </group>;
 }
 
-function GreatVessels({center, animate, rate, pressure}) {
-  const tracks = useMemo(() => [
-    new CatmullRomCurve3([[.015,.015,.025],[.025,.09,.018],[.01,.135,-.005],[-.045,.128,-.025]].map(p => new Vector3(...p))),
-    new CatmullRomCurve3([[-.015,.025,.014],[-.045,.065,.026],[-.095,.08,.018]].map(p => new Vector3(...p))),
-  ], []);
-  const marker = useRef(null);
-  const phase = useRef(0);
-  useFrame((_, delta) => {
-    phase.current = movement(phase.current, delta, animate, rate);
-    tracks[0].getPointAt(phase.current, marker.current.position);
-    marker.current.scale.setScalar(.75 + (pressure - 80) / 240);
-  });
-  return <group position={center}>
-    {tracks.map((path, index) => <mesh key={index}><tubeGeometry args={[path, 24, .009, 8, false]}/>
-      <meshStandardMaterial color={index ? '#6e4456' : '#9a383b'} roughness={.35}/></mesh>)}
-    <mesh ref={marker}><sphereGeometry args={[.012, 10, 8]}/>
-      <meshBasicMaterial color="#f5a18d"/></mesh>
-  </group>;
+function drawECG(canvas, phase) {
+  const ctx = canvas.getContext('2d');
+  const {width, height} = canvas;
+  ctx.clearRect(0, 0, width, height);
+  ctx.strokeStyle = '#eeb599';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  for (let x = 0; x < width; x++) {
+    const t = (phase + (x / width - 1) * 2 + 2) % 1;
+    const spike = (center, spread) => Math.exp(-((t - center) ** 2) / spread);
+    const signal = .11 * spike(.22,.002) - .18 * spike(.39,.0003)
+      + .8 * spike(.42,.00021) - .25 * spike(.46,.0004) + .2 * spike(.69,.006);
+    const y = height * (.65 - .64 * signal);
+    if (x) ctx.lineTo(x, y);
+    else ctx.moveTo(x, y);
+  }
+  ctx.stroke();
 }
 
 const wall = {
@@ -174,7 +227,7 @@ const wall = {
     }`,
 };
 
-function Vessel({bpm, pressure, animate, coarse}) {
+function Vessel({bpm, pressure, animate, coarse, cutaway, vesselCenter}) {
   const count = coarse ? 80 : 155;
   const mesh = useRef(null);
   const wavePhase = useRef(0);
@@ -218,16 +271,16 @@ function Vessel({bpm, pressure, animate, coarse}) {
     });
     mesh.current.instanceMatrix.needsUpdate = true;
   });
-  return <group rotation={[0, .28, -.17]}>
+  return <group position={vesselCenter} scale={vesselScale} rotation={cutaway ? [0, .28, -.17] : undefined}>
     <mesh rotation={[Math.PI / 2, 0, 0]}>
-      <cylinderGeometry args={[.68, .68, 3.65, 72, 54, true, Math.PI * .27, Math.PI * 1.3]}/>
+      <cylinderGeometry args={[.68, .68, 3.65, 56, 12, true, cutaway ? Math.PI * .27 : 0, cutaway ? Math.PI * 1.3 : Math.PI * 2]}/>
       <shaderMaterial {...wall} uniforms={uniforms} side={2}/>
     </mesh>
-    {[-1.825, 1.825].map(z => <mesh key={z} position={[0,0,z]}>
+    {cutaway && [-1.825, 1.825].map(z => <mesh key={z} position={[0,0,z]}>
       <torusGeometry args={[.66,.06,10,64,Math.PI*1.3]}/><meshStandardMaterial color="#a04849" roughness={.52}/>
     </mesh>)}
     <instancedMesh ref={mesh} args={[cellGeometry, undefined, count]} frustumCulled={false}>
-      <meshStandardMaterial color="#ffffff" roughness={.42}/>
+      <meshLambertMaterial color="#ffffff"/>
     </instancedMesh>
   </group>;
 }
@@ -246,8 +299,9 @@ function Sample({metrics, host, animate}) {
     const fps = counters.frames / counters.elapsed;
     counters.slowWindows = fps < 25 ? counters.slowWindows + 1 : 0;
     const current = gl.getPixelRatio();
-    if (counters.slowWindows >= 3 && current > .6) {
-      setDpr(Math.max(.6, current * .8));
+    const floor = el.dataset.scene === 'vessel' ? .48 : .6;
+    if (counters.slowWindows >= 3 && current > floor) {
+      setDpr(Math.max(floor, current * .8));
       counters.slowWindows = 0;
     }
     el.dataset.fps = fps.toFixed(1);
@@ -263,27 +317,44 @@ function Sample({metrics, host, animate}) {
 
 export default function Stage(props) {
   const {chapter, active, label, coarse, reduced, paused} = props;
+  const [detail, onDetail] = useState(null);
+  const ecg = useRef(null);
   const [nodes, setNodes] = useState(null);
   const anchor = useRef(null);
   const outflowAnchor = useRef(null);
   const host = useRef(null);
   const metrics = useRef({});
   const animate = !paused && !reduced && chapter !== 'lab';
+  const vesselCenter = nodes?.Aorta?.center ?? origin;
   const focus = chapter !== 'vessel' && active ? nodes?.[active] : null;
-  return <div className="stage" ref={host} data-ready={Boolean(nodes)} data-scene={chapter} data-organ={active || 'overview'}>
-    <Canvas dpr={[1, coarse ? 1.2 : 1.55]} camera={{position:[.4,.12,3], fov:39, near:.02, far:30}}
-      gl={{antialias: false, powerPreference: 'default'}} aria-label="Interactive anatomy canvas"
+  function editAnchor(key, text, ref, outflow = false) {
+    return <div className={outflow ? 'anchor outflow-anchor' : 'anchor'} ref={ref}>
+      <input type="text" aria-label={outflow ? 'Edit anchored outflow label' : 'Edit anchored organ label'}
+        value={text} maxLength={38} onChange={e => props.rename(key, e.target.value)}
+        onFocus={e => {
+          e.currentTarget.parentElement.dataset.editing = 'true';
+          props.setMeasurement(outflow ? 'pressure' : 'organ');
+        }} onBlur={e => { delete e.currentTarget.parentElement.dataset.editing; }}
+        onKeyDown={e => { if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur(); }}/>
+    </div>;
+  }
+  return <div className="stage" ref={host} data-ready={Boolean(nodes)} data-detail={detail?.active === active ? active : undefined} data-scene={chapter} data-organ={active || 'overview'}>
+    <Canvas dpr={[1, coarse ? 1.2 : 1.55]} camera={{position:[.4,.12,3], fov:39, near:.002, far:30}}
+      gl={{antialias: false, powerPreference: 'default'}} role="region" aria-label="Interactive anatomy canvas"
       onCreated={({gl}) => gl.domElement.addEventListener('webglcontextlost', props.onLost, {once: true})}>
       <ambientLight intensity={.59}/>
       <directionalLight position={[3,5,5]} color="#ffe3cc" intensity={3.35}/>
       <directionalLight position={[-4,1,-3]} color="#8ebabb" intensity={2.7}/>
       <directionalLight position={[0,-2,3]} color="#ad4443" intensity={.72}/>
-      <Camera {...props} focus={focus} metrics={metrics}/>
-      <Human {...props} animate={animate} onReady={setNodes} anchor={anchor} outflowAnchor={outflowAnchor} metrics={metrics}/>
-      {chapter === 'vessel' && <Vessel {...props} animate={animate} pressure={label.pressure}/>}
+      <Camera {...props} vesselCenter={vesselCenter} focus={focus} metrics={metrics}/>
+      {active && chapter !== 'atlas' && <Suspense fallback={null}><Detail key={active} active={active} onDetail={onDetail}/></Suspense>}
+      <Human {...props} detailScene={detail && detail.active === active ? detail.scene : null} ecg={ecg} animate={animate} onReady={setNodes} anchor={anchor} outflowAnchor={outflowAnchor} metrics={metrics}/>
+      {chapter === 'vessel' && <Vessel {...props} vesselCenter={vesselCenter} animate={animate} pressure={label.pressure}/>}
       <Sample metrics={metrics} host={host} animate={animate}/>
     </Canvas>
-    {active && chapter !== 'vessel' && <div className="anchor" ref={anchor} aria-hidden="true">{label.name}</div>}
-    {chapter === 'heart' && <div className="anchor outflow-anchor" ref={outflowAnchor} aria-hidden="true">{label.outflow}</div>}
+    {active && chapter !== 'vessel' && editAnchor(active, label.name, anchor)}
+    {chapter === 'heart' && <figure className="ecg"><figcaption>Schematic ECG · {props.bpm} BPM</figcaption>
+      <canvas ref={ecg} width="260" height="54" aria-label="Illustrative ECG synchronized with the heart rate"/></figure>}
+    {chapter === 'heart' && editAnchor('outflow', label.outflow, outflowAnchor, true)}
   </div>;
 }

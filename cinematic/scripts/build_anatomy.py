@@ -45,8 +45,7 @@ def simplify(mesh, budget):
 
 def envelope(parts):
     hull = trimesh.convex.convex_hull(trimesh.util.concatenate(parts).vertices)
-    for _ in range(2):
-        hull = hull.subdivide()
+    hull = hull.subdivide()
     return trimesh.smoothing.filter_taubin(hull, iterations=16)
 
 
@@ -114,14 +113,14 @@ def main():
                                                 force="mesh", process=False)) for part in sorted(ids)]
                 # Allocate per part so small surfaces and branches survive independently.
                 total = sum(len(part.faces) for part in parts)
-                mesh = trimesh.util.concatenate([
+                mesh = trimesh.util.concatenate(parts if key == "Lungs" else [
                     simplify(part, max(48, round(budget * len(part.faces) / total))) for part in parts
                 ])
                 if key == "Heart":
                     # Segmented wall volumes do not make a closed external shell.
                     # Keep the source sections and generate an optional continuity surface.
                     detail["Chambers"] = mesh
-                    mesh = simplify(envelope(parts), budget)
+                    mesh = envelope(parts)
                 detail[key] = mesh
                 overview[key] = simplify(mesh, OVERVIEW[key])
             export(name.lower(), detail)
