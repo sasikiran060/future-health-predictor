@@ -181,7 +181,7 @@ function Vessel({bpm, pressure, animate, coarse}) {
   const uniforms = useMemo(() => ({wave: {value: 0}, amplitude: {value: .3}}), []);
   const dummy = useMemo(() => new Object3D(), []);
   const cells = useMemo(() => Array.from({length: count}, (_, i) => ({
-    x: (i * .61803399) % 1, angle: i * 2.39996, radius: .55 * Math.sqrt((i * .7517) % 1),
+    x: (i * .41421356) % 1, angle: i * 2.39996, radius: .55 * Math.sqrt((i * .7517) % 1),
     size: .068 + i % 9 * .004,
   })), [count]);
   const elapsed = useRef(0);
@@ -233,8 +233,8 @@ function Vessel({bpm, pressure, animate, coarse}) {
 }
 
 function Sample({metrics, host, animate}) {
-  const {gl} = useThree();
-  const report = useRef({elapsed: 0, frames: 0});
+  const {gl, setDpr} = useThree();
+  const report = useRef({elapsed: 0, frames: 0, slowWindows: 0});
   useFrame((_, dt) => {
     const counters = report.current;
     counters.elapsed += dt;
@@ -243,7 +243,15 @@ function Sample({metrics, host, animate}) {
     if (!el || counters.elapsed < .35) return;
     el.dataset.camera = metrics.current.camera;
     el.dataset.phase = String(metrics.current.heartPhase ?? 0);
-    el.dataset.fps = (counters.frames / counters.elapsed).toFixed(1);
+    const fps = counters.frames / counters.elapsed;
+    counters.slowWindows = fps < 25 ? counters.slowWindows + 1 : 0;
+    const current = gl.getPixelRatio();
+    if (counters.slowWindows >= 3 && current > .6) {
+      setDpr(Math.max(.6, current * .8));
+      counters.slowWindows = 0;
+    }
+    el.dataset.fps = fps.toFixed(1);
+    el.dataset.dpr = gl.getPixelRatio().toFixed(2);
     el.dataset.triangles = String(gl.info.render.triangles);
     el.dataset.geometries = String(gl.info.memory.geometries);
     el.dataset.animated = String(animate);
@@ -264,7 +272,7 @@ export default function Stage(props) {
   const focus = chapter !== 'vessel' && active ? nodes?.[active] : null;
   return <div className="stage" ref={host} data-ready={Boolean(nodes)} data-scene={chapter} data-organ={active || 'overview'}>
     <Canvas dpr={[1, coarse ? 1.2 : 1.55]} camera={{position:[.4,.12,3], fov:39, near:.02, far:30}}
-      gl={{antialias: !coarse, powerPreference: 'low-power'}} aria-label="Interactive anatomy canvas"
+      gl={{antialias: false, powerPreference: 'default'}} aria-label="Interactive anatomy canvas"
       onCreated={({gl}) => gl.domElement.addEventListener('webglcontextlost', props.onLost, {once: true})}>
       <ambientLight intensity={.59}/>
       <directionalLight position={[3,5,5]} color="#ffe3cc" intensity={3.35}/>
