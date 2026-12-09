@@ -1,0 +1,184 @@
+{
+  "source": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html",
+  "license": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html",
+  "archive_sha256": "1fba9424c85fafa28ccebf939fd4a6b36cce216f51ae5936f790b0419cccee11",
+  "mapping_sha256": "3f5f6df1028eb122b30de77c711597b6bb8e5541658e5985859fd228adbf88ea",
+  "plates": {
+    "heart": {
+      "meshes": {
+        "Chambers": {
+          "triangles": 19998,
+          "watertight": true
+        },
+        "Heart": {
+          "triangles": 19999,
+          "watertight": false
+        },
+        "Coronary": {
+          "triangles": 9990,
+          "watertight": true
+        },
+        "Aorta": {
+          "triangles": 1066,
+          "watertight": true
+        }
+      },
+      "bytes": 333972,
+      "sha256": "d8e2e59434088d5836ee6911572af7486480d4edcd211a6089c41d32f9dd684a"
+    },
+    "lungs": {
+      "meshes": {
+        "Lungs": {
+          "triangles": 5999,
+          "watertight": false
+        },
+        "Bronchi": {
+          "triangles": 13660,
+          "watertight": false
+        }
+      },
+      "bytes": 134148,
+      "sha256": "307808e179d55518f7904024e7f07df063f49e8852fd5784557dc5c1a7a0f676"
+    },
+    "brain": {
+      "meshes": {
+        "Brain": {
+          "triangles": 24992,
+          "watertight": false
+        }
+      },
+      "bytes": 164828,
+      "sha256": "17d207290d815cd731d514c6ca13ef50d1bb3c13323c1ab97875f5a457d50e74"
+    },
+    "liver": {
+      "meshes": {
+        "Liver": {
+          "triangles": 21985,
+          "watertight": false
+        }
+      },
+      "bytes": 142924,
+      "sha256": "cee4e8f29ed1348b0f3d3b6340701081391929d9fcf0078654be82517853bf5b"
+    },
+    "kidney": {
+      "meshes": {
+        "Kidney": {
+          "triangles": 5292,
+          "watertight": true
+        }
+      },
+      "bytes": 36248,
+      "sha256": "07d2b7d2ec08b380b1ae9d87db35080f353128a7862cb03c0b1af6c3592dfb34"
+    },
+    "diabetes": {
+      "meshes": {
+        "Diabetes": {
+          "triangles": 4272,
+          "watertight": true
+        }
+      },
+      "bytes": 30036,
+      "sha256": "a0f925b0f10a415e193e0b60558d405228ff03b5e7d9b58cdfb9e28b6a1180e4"
+    },
+    "atlas": {
+      "meshes": {
+        "Skin": {
+          "triangles": 12500,
+          "watertight": true
+        },
+        "Skeleton": {
+          "triangles": 9414,
+          "watertight": false
+        },
+        "Heart": {
+          "triangles": 4600,
+          "watertight": true
+        },
+        "Coronary": {
+          "triangles": 1000,
+          "watertight": false
+        },
+        "Aorta": {
+          "triangles": 1000,
+          "watertight": true
+        },
+        "Lungs": {
+          "triangles": 5760,
+          "watertight": true
+        },
+        "Bronchi": {
+          "triangles": 1775,
+          "watertight": false
+        },
+        "Brain": {
+          "triangles": 5499,
+          "watertight": false
+        },
+        "Liver": {
+          "triangles": 5596,
+          "watertight": false
+        },
+        "Kidney": {
+          "triangles": 3200,
+          "watertight": true
+        },
+        "Diabetes": {
+          "triangles": 2100,
+          "watertight": true
+        }
+      },
+      "bytes": 371620,
+      "sha256": "5bddb8c416b063d435ec5948c244490193c0a66d988c2cb6410053f31b5a26d8"
+    }
+  },
+  "terms": {
+    "Heart": {
+      "Heart": [
+        "9457 9531 9533 9556",
+        20000
+      ],
+      "Coronary": [
+        "50039 50040",
+        10000
+      ],
+      "Aorta": [
+        "3736 3768",
+        5500
+      ]
+    },
+    "Lungs": {
+      "Lungs": [
+        "7309 7310",
+        4800
+      ],
+      "Bronchi": [
+        "7393",
+        13000
+      ]
+    },
+    "Brain": {
+      "Brain": [
+        "242180 242182 67944",
+        25000
+      ]
+    },
+    "Liver": {
+      "Liver": [
+        "13365 15739 15741 15742 15743 15744 15745 15746",
+        22000
+      ]
+    },
+    "Kidney": {
+      "Kidney": [
+        "7204 7205",
+        13000
+      ]
+    },
+    "Diabetes": {
+      "Diabetes": [
+        "63120",
+        10000
+      ]
+    }
+  }
+}
